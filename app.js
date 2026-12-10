@@ -40,6 +40,18 @@ const BRANCHES = {
   },
 };
 
+const ASSIGNMENT_DETAILS = {
+  "Logistics Specialist": "Coordinate supplies, equipment, and the movement of resources that keep teams operating.",
+  "Communications Specialist": "Maintain reliable communications and help teams share accurate information.",
+  "Medical Support Specialist": "Support qualified medical teams and help coordinate essential care.",
+  "Personnel Specialist": "Help service members navigate records, assignments, and personnel support.",
+  "Electronics Technician": "Maintain and troubleshoot the electronic systems used across the service.",
+  "Aircraft Maintenance Specialist": "Inspect and service aircraft systems with a focus on safe, reliable operations.",
+  "Cyber Support Specialist": "Support defensive cyber operations, network reliability, and technical troubleshooting.",
+  "Maritime Operations Specialist": "Support maritime missions through operational coordination and watchstanding.",
+  "Space Systems Specialist": "Support space-based systems, mission operations, and technical coordination.",
+};
+
 const TRAINING_EVENTS = [
   {
     title: "First formation",
@@ -262,6 +274,7 @@ const MONTHLY_ENCOUNTERS = [
   { title: "A small win lifts morale", stat: "wellness", difficulty: 14, success: "You build on the good momentum and help the team enjoy the progress.", setback: "You take the win in stride and keep your focus on what comes next." },
 ];
 
+const ACTIVITIES_PER_YEAR = 12;
 const PROMOTION_TIME_REQUIREMENT = 1;
 const PROMOTION_DEVELOPMENT_REQUIREMENT = 1;
 const PROMOTION_MERIT_REQUIREMENT = 2;
@@ -293,11 +306,13 @@ const initialState = () => ({ active: null, records: [] });
 let state = loadState();
 let selectedBranch = "";
 let selectedGender = "";
+let selectedAssignment = "";
 let selectedConversationContactId = null;
 let activeView = "career";
 let noticeTimer;
 
 const careerView = document.querySelector("#career-view");
+const careerPathsView = document.querySelector("#career-paths-view");
 const recordsView = document.querySelector("#records-view");
 const newsView = document.querySelector("#news-view");
 const recordCount = document.querySelector("#record-count");
@@ -369,6 +384,7 @@ function escapeHtml(value) {
 function render() {
   recordCount.textContent = String(state.records.length);
   careerView.hidden = activeView !== "career";
+  careerPathsView.hidden = activeView !== "career-paths";
   recordsView.hidden = activeView !== "records";
   newsView.hidden = activeView !== "news";
   document.querySelectorAll(".nav-button").forEach((button) => {
@@ -377,6 +393,7 @@ function render() {
     button.setAttribute("aria-current", active ? "page" : "false");
   });
   if (activeView === "career") renderCareer();
+  else if (activeView === "career-paths") renderCareerPaths();
   else if (activeView === "records") renderRecords();
   else renderNews();
 }
@@ -519,6 +536,12 @@ function renderEnlistment() {
     <button class="select-card ${selectedBranch === name ? "selected" : ""}" type="button" data-branch="${escapeHtml(name)}" aria-pressed="${selectedBranch === name}">
       <strong>${escapeHtml(name)}</strong><span>${escapeHtml(branch.description)}</span>
     </button>`).join("");
+  const assignments = selectedBranch
+    ? BRANCHES[selectedBranch].assignment.map((assignment) => `
+      <button class="select-card ${selectedAssignment === assignment ? "selected" : ""}" type="button" data-assignment="${escapeHtml(assignment)}" aria-pressed="${selectedAssignment === assignment}">
+        <strong>${escapeHtml(assignment)}</strong><span>${escapeHtml(ASSIGNMENT_DETAILS[assignment])}</span>
+      </button>`).join("")
+    : `<p class="small-copy">Choose a branch first, or browse all roles on the Career paths page.</p>`;
   const genders = ["Woman", "Man", "Nonbinary"].map((gender) => `
     <button class="select-card ${selectedGender === gender ? "selected" : ""}" type="button" data-gender="${gender}" aria-pressed="${selectedGender === gender}">
       <strong>${gender}</strong>
@@ -528,17 +551,21 @@ function renderEnlistment() {
       <div class="enlistment-copy">
         <p class="eyebrow">A life in service, one decision at a time</p>
         <h1>Your story begins<br><span>with a choice.</span></h1>
-        <p class="lede">Choose a branch and your gender. After training, choose how to spend your time: build skills, lead team projects, rest, volunteer, or get to know the people around you.</p>
+        <p class="lede">Choose your branch, specialty, and gender. After training, shape your service through decisions about work, relationships, and how you spend your time.</p>
         <div class="choice-group">
           <span class="choice-label">01 / Choose your branch</span>
           <div class="choice-grid">${branches}</div>
         </div>
         <div class="choice-group">
-          <span class="choice-label">02 / Choose your gender</span>
+          <span class="choice-label">02 / Choose your specialty</span>
+          <div class="choice-grid specialty-grid">${assignments}</div>
+          <button id="browse-career-paths" class="text-button career-paths-link" type="button">Compare all career paths →</button>
+        </div>
+        <div class="choice-group">
+          <span class="choice-label">03 / Choose your gender</span>
           <div class="choice-grid gender-grid">${genders}</div>
         </div>
-        <button id="begin-career" class="primary-button" type="button" ${selectedBranch && selectedGender ? "" : "disabled"}>Begin your service <span aria-hidden="true">→</span></button>
-        <p class="small-copy">No background or specialty to pick. Your first assignment is determined by the service.</p>
+        <button id="begin-career" class="primary-button" type="button" ${selectedBranch && selectedAssignment && selectedGender ? "" : "disabled"}>Begin your service <span aria-hidden="true">→</span></button>
       </div>
       <aside class="enlistment-aside">
         <span class="aside-number">A PERSONAL HISTORY</span>
@@ -546,8 +573,8 @@ function renderEnlistment() {
         <p class="small-copy">Build a career through training, everyday work, friendships, and the moments that test your judgment. Promotions and decorations follow the record you build.</p>
         <div class="aside-rule"></div>
         <div class="aside-list">
-          <span>Choose activities and set your own pace</span>
-          <span>Serve in a specialty assigned to you</span>
+          <span>Choose one of six services and a specialty</span>
+          <span>Make up to twelve choices each service year</span>
           <span>Build relationships with a changing cast</span>
           <span>Keep each finished story in your records</span>
         </div>
@@ -555,19 +582,65 @@ function renderEnlistment() {
     </div>`;
   careerView.querySelectorAll("[data-branch]").forEach((button) => button.addEventListener("click", () => {
     selectedBranch = button.dataset.branch;
+    if (!BRANCHES[selectedBranch].assignment.includes(selectedAssignment)) selectedAssignment = "";
+    renderCareer();
+  }));
+  careerView.querySelectorAll("[data-assignment]").forEach((button) => button.addEventListener("click", () => {
+    selectedAssignment = button.dataset.assignment;
     renderCareer();
   }));
   careerView.querySelectorAll("[data-gender]").forEach((button) => button.addEventListener("click", () => {
     selectedGender = button.dataset.gender;
     renderCareer();
   }));
+  careerView.querySelector("#browse-career-paths").addEventListener("click", () => {
+    activeView = "career-paths";
+    render();
+  });
   careerView.querySelector("#begin-career").addEventListener("click", beginCareer);
 }
 
+function renderCareerPaths() {
+  const selectingPath = !state.active;
+  const paths = Object.entries(BRANCHES).map(([branchName, branch]) => `
+    <article class="career-path-card">
+      <div class="career-path-heading"><div><p class="eyebrow">${escapeHtml(branch.description)}</p><h2>${escapeHtml(branchName)}</h2></div><span>${branch.assignment.length} specialties</span></div>
+      <div class="career-path-specialties">${branch.assignment.map((assignment) => {
+        const selected = selectingPath && selectedBranch === branchName && selectedAssignment === assignment;
+        const current = state.active?.branch === branchName && state.active?.assignment === assignment;
+        return `<button class="career-path-choice ${selected || current ? "selected" : ""}" type="button" data-path-branch="${escapeHtml(branchName)}" data-path-assignment="${escapeHtml(assignment)}" aria-pressed="${selected || current}" ${selectingPath ? "" : "disabled"}>
+          <strong>${escapeHtml(assignment)}</strong>
+          <small>${escapeHtml(ASSIGNMENT_DETAILS[assignment] || "Support the mission through this service specialty.")}</small>
+          <span>${current ? "Your current specialty" : selected ? "Selected" : selectingPath ? "Choose this specialty →" : "Available at enlistment"}</span>
+        </button>`;
+      }).join("")}</div>
+    </article>`).join("");
+
+  careerPathsView.innerHTML = `
+    <div class="career-paths-heading">
+      <p class="eyebrow">Service specialties / Find your direction</p>
+      <h1>Career paths</h1>
+      <p class="lede">${selectingPath
+        ? "Compare the six services and choose the specialty you want to pursue. Your choice determines your initial assignment."
+        : `You are serving as a ${escapeHtml(state.active.assignment)} in the ${escapeHtml(state.active.branch)}. Browse other specialties here; a new path can be chosen when starting another career.`}</p>
+    </div>
+    <div class="career-path-grid">${paths}</div>`;
+
+  if (selectingPath) {
+    careerPathsView.querySelectorAll("[data-path-branch]").forEach((button) => button.addEventListener("click", () => {
+      selectedBranch = button.dataset.pathBranch;
+      selectedAssignment = button.dataset.pathAssignment;
+      activeView = "career";
+      render();
+    }));
+  }
+}
+
 function beginCareer() {
-  if (!BRANCHES[selectedBranch] || !["Woman", "Man", "Nonbinary"].includes(selectedGender)) return;
-  const branch = BRANCHES[selectedBranch];
-  const assignment = branch.assignment[Math.floor(Math.random() * branch.assignment.length)];
+  if (!BRANCHES[selectedBranch]
+    || !BRANCHES[selectedBranch].assignment.includes(selectedAssignment)
+    || !["Woman", "Man", "Nonbinary"].includes(selectedGender)) return;
+  const assignment = selectedAssignment;
   state.active = {
     id: `${Date.now()}-${Math.floor(Math.random() * 100000)}`,
     branch: selectedBranch,
@@ -589,7 +662,7 @@ function beginCareer() {
     relationships: generateRelationships(),
     deployments: 0,
     medals: [],
-    history: [{ year: 0, title: "Enlisted", text: `Began initial training in the ${selectedBranch}.` }],
+    history: [{ year: 0, title: "Enlisted", text: `Began initial training as a ${assignment} in the ${selectedBranch}.` }],
     currentEvent: null,
     recentEventIds: [],
     lastOutcome: "",
@@ -597,6 +670,7 @@ function beginCareer() {
   };
   selectedBranch = "";
   selectedGender = "";
+  selectedAssignment = "";
   saveState();
   render();
   window.scrollTo({ top: 0, behavior: "smooth" });
@@ -1024,10 +1098,14 @@ function renderActiveCareer(career) {
 
 function renderActivityDashboard(career) {
   const canRetire = career.year >= 20;
-  const activities = `<div class="activity-options">${ACTIVITIES.map((activity) => `
+  const actionsLeft = Math.max(0, ACTIVITIES_PER_YEAR - career.actionsThisYear);
+  const activities = actionsLeft ? `<div class="activity-options">${ACTIVITIES.map((activity) => `
     <button class="decision-button activity-button" type="button" data-activity="${activity.id}">
       <span><strong>${escapeHtml(activity.title)}</strong><small>${escapeHtml(activity.detail)}</small>${renderEffectPreview(activity.effects)}</span><span class="decision-arrow" aria-hidden="true">→</span>
-    </button>`).join("")}</div>`;
+    </button>`).join("")}</div>` : `<p class="activity-full">Your 12 actions for this year are used. Advance the year to unlock the next set.</p>`;
+  const advanceButton = career.actionsThisYear
+    ? `<button id="advance-year" class="secondary-button" type="button">${career.actionsThisYear >= ACTIVITIES_PER_YEAR ? "Wrap up the year and see what happens" : "Wrap up the year early"} →</button>`
+    : "";
   return `
     <div class="sim-console"><span><i aria-hidden="true"></i> FIELD NOTES / PERSONNEL DESK</span><span>CAREER RECORD ${escapeHtml(career.id.slice(-6))}</span></div>
     <div class="career-layout">
@@ -1039,10 +1117,11 @@ function renderActivityDashboard(career) {
         <section class="event-card activity-hub">
           <p class="eyebrow">Your time / Your choice</p>
           <h2>What would you like to do?</h2>
-          <p>Choose activities in any order and make as many decisions as you like before moving on. Each activity can bring a new encounter; advance the year whenever you are ready.</p>
-          <div class="activity-progress"><span>Decisions this year</span><strong>${career.actionsThisYear}</strong></div>
+          <p>Choose up to 12 activities and conversations in any order. Each activity can bring a new encounter; wrap up the year early or use all 12 actions first.</p>
+          <div class="activity-progress"><span>Actions this year</span><strong>${career.actionsThisYear} / ${ACTIVITIES_PER_YEAR}</strong></div>
+          <div class="meter" role="progressbar" aria-label="Actions completed this year" aria-valuenow="${career.actionsThisYear}" aria-valuemin="0" aria-valuemax="${ACTIVITIES_PER_YEAR}"><span style="width:${career.actionsThisYear / ACTIVITIES_PER_YEAR * 100}%"></span></div>
           ${activities}
-          <button id="advance-year" class="secondary-button" type="button">Advance to the next year and see what happens →</button>
+          ${advanceButton}
         </section>
         <section class="info-card timeline-card">
           <h3>Recent history</h3>
@@ -1133,11 +1212,12 @@ function renderRelationships(career) {
     const sentiment = value >= 60 ? "positive" : value < 40 ? "negative" : "neutral";
     const sentimentLabel = sentiment === "positive" ? "Likes you" : sentiment === "negative" ? "Dislikes you" : "Neutral";
     const disabled = career.status !== "active" || career.phase !== "activities"
+      || career.actionsThisYear >= ACTIVITIES_PER_YEAR
       || value >= 100
       || person.lastTalkedYear === career.year;
     const conversation = selectedConversationContactId === person.id
       ? `<div class="conversation-panel">
-          <p>Choose what to say. Each person is available for one conversation per service year.</p>
+          <p>Choose what to say. Each person is available once a year, and conversations use one of your 12 actions.</p>
           <div class="conversation-options">${CONVERSATION_OPTIONS.map((option, index) => `
             <button class="conversation-choice" type="button" data-person-id="${escapeHtml(person.id)}" data-conversation-option="${index}">
               <strong>${escapeHtml(option.title)}</strong><small>${escapeHtml(option.detail)}</small>${renderEffectPreview(option.effects)}
@@ -1158,7 +1238,7 @@ function renderRelationships(career) {
       ${conversation}
     </article>`;
   }).join("");
-  return `<section class="info-card relationships-card"><h3>Your people</h3><p class="relationship-intro">Talk with each person once per service year. Speak with someone at 70+ rapport each year to earn +1 merit when you wrap up.</p><div class="relationship-list">${people}</div></section>`;
+  return `<section class="info-card relationships-card"><h3>Your people</h3><p class="relationship-intro">Talk with each person once per service year. Conversations use one of your 12 yearly actions; speaking with someone at 70+ rapport can earn +1 merit when you wrap up.</p><div class="relationship-list">${people}</div></section>`;
 }
 
 function renderEffectPreview(effects = {}) {
@@ -1227,7 +1307,7 @@ function chooseActivity(activityId) {
   const career = state.active;
   const activity = ACTIVITIES.find((item) => item.id === activityId);
   if (!career || career.status !== "active" || career.phase !== "activities"
-    || !activity) return;
+    || career.actionsThisYear >= ACTIVITIES_PER_YEAR || !activity) return;
   career.currentActivity = activityId;
   const primaryGain = Object.entries(activity.effects)
     .filter(([key, value]) => key in career.stats && value > 0)
@@ -1256,7 +1336,7 @@ function openConversation(personId) {
   const career = state.active;
   const person = career?.relationships.find((contact) => contact.id === personId);
   if (!career || career.status !== "active" || career.phase !== "activities"
-    || !person || person.value >= 100
+    || career.actionsThisYear >= ACTIVITIES_PER_YEAR || !person || person.value >= 100
     || person.lastTalkedYear === career.year) return;
   selectedConversationContactId = personId;
   render();
@@ -1267,7 +1347,7 @@ function chooseConversation(personId, optionIndex) {
   const person = career?.relationships.find((contact) => contact.id === personId);
   const option = CONVERSATION_OPTIONS[optionIndex];
   if (!career || career.status !== "active" || career.phase !== "activities"
-    || !person || person.value >= 100
+    || career.actionsThisYear >= ACTIVITIES_PER_YEAR || !person || person.value >= 100
     || person.lastTalkedYear === career.year || !option) return;
   person.value = Math.min(100, person.value + 6);
   person.lastTalkedYear = career.year;
@@ -1284,7 +1364,7 @@ function chooseConversation(personId, optionIndex) {
 
 function advanceYear() {
   const career = state.active;
-  if (!career || career.status !== "active" || career.phase !== "activities") return;
+  if (!career || career.status !== "active" || career.phase !== "activities" || !career.actionsThisYear) return;
   const activeWar = career.world.war;
   const earnedRecommendation = career.relationships.some((person) => person.value >= 70 && person.lastTalkedYear === career.year);
   career.year += 1;
@@ -1428,6 +1508,7 @@ function restartCareer() {
   state.active = null;
   selectedBranch = "";
   selectedGender = "";
+  selectedAssignment = "";
   saveState();
   render();
   window.scrollTo({ top: 0, behavior: "smooth" });

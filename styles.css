@@ -76,7 +76,7 @@ button { font: inherit; }
   font-size: 12px;
 }
 
-.main-nav { display: flex; align-items: center; gap: 28px; }
+.main-nav { display: flex; align-items: center; justify-content: flex-end; gap: 20px; flex-wrap: wrap; }
 
 .nav-button {
   padding: 10px 0;
@@ -147,6 +147,7 @@ h3 { font-size: 16px; }
 
 .choice-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 9px; }
 .choice-grid.gender-grid { grid-template-columns: repeat(3, 1fr); max-width: 490px; }
+.choice-grid.specialty-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 
 .select-card {
   min-height: 66px;
@@ -190,6 +191,22 @@ h3 { font-size: 16px; }
 .aside-rule { height: 1px; margin: 22px 0; background: var(--line); }
 .aside-list { display: grid; gap: 13px; color: #c1c5bb; font-size: 12px; }
 .aside-list span::before { content: "—"; margin-right: 9px; color: var(--olive); }
+.career-paths-link { margin-top: 12px; padding: 0; background: none; color: var(--olive); cursor: pointer; font-size: 11px; font-weight: 600; }
+.career-paths-link:hover { color: var(--ink); }
+.career-paths-heading { max-width: 760px; margin-bottom: 30px; }
+.career-path-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+.career-path-card { padding: 21px; border: 1px solid var(--line); background: var(--panel); }
+.career-path-heading { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; }
+.career-path-heading .eyebrow { margin-bottom: 7px; }
+.career-path-heading h2 { margin: 0; font-size: 24px; }
+.career-path-heading > span { color: var(--muted); font: 9px var(--mono); white-space: nowrap; }
+.career-path-specialties { display: grid; gap: 8px; margin-top: 17px; }
+.career-path-choice { display: grid; width: 100%; gap: 5px; padding: 12px; border: 1px solid var(--line); background: #17201c; color: var(--ink); cursor: pointer; text-align: left; }
+.career-path-choice:hover:not(:disabled), .career-path-choice.selected { border-color: var(--olive); background: var(--olive-dark); }
+.career-path-choice strong { font-size: 12px; }
+.career-path-choice small { color: var(--muted); font-size: 10px; line-height: 1.5; }
+.career-path-choice > span { color: var(--olive); font: 9px var(--mono); }
+.career-path-choice:disabled { cursor: default; opacity: .8; }
 
 .sim-console {
   display: flex;
@@ -429,6 +446,7 @@ button:focus-visible, a:focus-visible, summary:focus-visible { outline: 2px soli
 @media (max-width: 780px) {
   .enlistment { grid-template-columns: 1fr; gap: 26px; padding-top: 26px; }
   .enlistment-aside { max-width: 550px; }
+  .career-path-grid { grid-template-columns: 1fr; }
   .career-layout { grid-template-columns: 1fr; }
   .side-column { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .medal-card, .timeline-card { grid-column: span 2; }
@@ -436,15 +454,16 @@ button:focus-visible, a:focus-visible, summary:focus-visible { outline: 2px soli
 
 @media (max-width: 520px) {
   .app-shell { width: min(100% - 30px, 1120px); }
-  .topbar { min-height: 73px; align-items: center; }
+  .topbar { min-height: 73px; align-items: center; flex-wrap: wrap; gap: 8px; padding: 12px 0; }
   .brand { gap: 8px; font-size: 11px; }
   .brand-mark { width: 32px; height: 32px; }
   .brand small { font-size: 8px; }
-  .main-nav { gap: 14px; }
-  .nav-button { font-size: 11px; }
+  .main-nav { width: 100%; justify-content: space-between; gap: 5px; }
+  .nav-button { font-size: 10px; }
   .view { padding-top: 35px; }
   .choice-grid { grid-template-columns: repeat(2, 1fr); }
   .choice-grid.gender-grid { grid-template-columns: repeat(3, 1fr); }
+  .choice-grid.specialty-grid { grid-template-columns: 1fr; }
   .career-header { flex-direction: column; }
   .sim-console { font-size: 8px; letter-spacing: .04em; }
   .side-column { grid-template-columns: 1fr; }
