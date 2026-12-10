@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#111a17">
+    <title>Field Notes — Military Career Simulator</title>
+    <link rel="stylesheet" href="styles.css">
+    <script src="app.js" defer></script>
+  </head>
+  <body>
+    <div class="app-shell">
+      <header class="topbar">
+        <a class="brand" href="#" aria-label="Field Notes home">
+          <span class="brand-mark" aria-hidden="true">FN</span>
+          <span>FIELD NOTES <small> A SERVICE LIFE SIMULATOR</small></span>
+        </a>
+        <nav class="main-nav" aria-label="Main navigation">
+          <button class="nav-button active" data-view="career" type="button">Career</button>
+          <button class="nav-button" data-view="records" type="button">Service records <span class="record-count" id="record-count">0</span></button>
+        </nav>
+      </header>
+
+      <main id="main-content" tabindex="-1">
+        <div id="notice" class="notice" role="status" hidden></div>
+        <section id="career-view" class="view"></section>
+        <section id="records-view" class="view" hidden></section>
+      </main>
+
+      <footer class="footer">
+        <span>A fictional, choice-driven career story.</span>
+        <span>Progress is saved on this device.</span>
+      </footer>
+    </div>
+  </body>
+</html>
