@@ -681,7 +681,7 @@ function currentEvent(career) {
     const trainingIndex = career.trainingOrder?.[career.trainingStep] ?? career.trainingStep;
     return TRAINING_EVENTS[trainingIndex];
   }
-  if (career.status === "deployed") return deploymentEvent();
+  if (career.status === "deployed") return deploymentEvent(career);
   if (career.currentEvent && typeof career.currentEvent === "object") return career.currentEvent;
   if (typeof career.currentEvent === "number") return CAREER_EVENTS[career.currentEvent] || CAREER_EVENTS[0];
   career.currentEvent = generateCareerEvent(career);
