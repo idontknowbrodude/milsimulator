@@ -366,6 +366,23 @@ h3 { font-size: 16px; }
 .empty-records { padding: 50px 20px; border: 1px dashed var(--line); color: var(--muted); text-align: center; }
 .empty-records h2 { color: var(--ink); font-size: 23px; }
 .empty-records p { margin: 0; font-size: 12px; line-height: 1.7; }
+.world-status { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; margin-bottom: 20px; padding: 20px; border: 1px solid var(--line); background: var(--panel); }
+.world-status > div { display: grid; align-content: start; gap: 8px; }
+.world-label { color: var(--muted); font: 9px var(--mono); letter-spacing: .12em; text-transform: uppercase; }
+.world-status strong { font: 17px var(--serif); }
+.world-status .meter { height: 5px; }
+.world-status .war-active { color: var(--red); }
+.world-status .war-peace { color: var(--olive); }
+.world-status small { color: var(--muted); font-size: 10px; line-height: 1.5; }
+.news-list { display: grid; gap: 12px; }
+.news-item { padding: 21px; border: 1px solid var(--line); border-left: 2px solid var(--olive); background: var(--panel); }
+.news-item.news-war, .news-item.news-battle { border-left-color: var(--red); }
+.news-item.news-peace { border-left-color: var(--olive); }
+.news-meta { display: flex; justify-content: space-between; gap: 12px; color: var(--muted); font: 9px var(--mono); letter-spacing: .1em; text-transform: uppercase; }
+.news-meta span:first-child { color: var(--olive); }
+.news-war .news-meta span:first-child, .news-battle .news-meta span:first-child { color: var(--red); }
+.news-item h2 { margin: 12px 0 7px; font-size: 21px; }
+.news-item p { max-width: 760px; margin: 0; color: #b7bdb2; font-size: 12px; line-height: 1.7; }
 .notice { position: fixed; right: 24px; bottom: 24px; z-index: 3; max-width: min(400px, calc(100% - 48px)); padding: 14px 18px; border: 1px solid var(--olive); background: #263129; color: var(--ink); font-size: 12px; }
 
 .footer {
@@ -404,6 +421,7 @@ button:focus-visible, a:focus-visible, summary:focus-visible { outline: 2px soli
   .side-column { grid-template-columns: 1fr; }
   .medal-card, .timeline-card { grid-column: auto; }
   .record-grid { grid-template-columns: 1fr; }
+  .world-status { grid-template-columns: 1fr; }
   .activity-options { grid-template-columns: 1fr; }
   .footer { gap: 10px; flex-direction: column; }
 }

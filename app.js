@@ -287,8 +287,33 @@ let noticeTimer;
 
 const careerView = document.querySelector("#career-view");
 const recordsView = document.querySelector("#records-view");
+const newsView = document.querySelector("#news-view");
 const recordCount = document.querySelector("#record-count");
 const notice = document.querySelector("#notice");
+
+const WORLD_FACTIONS = ["Northern League", "Coastal Compact", "Meridian Republic", "Highland Union", "Eastern Federation", "Riverland Coalition"];
+const WORLD_REGIONS = ["the Ardent Strait", "the Vesper borderlands", "the Kestrel corridor", "the Sable Coast", "the Orin Valley"];
+const POLITICAL_DEVELOPMENTS = [
+  { headline: "A disputed election strains regional ties", text: "The result has prompted demonstrations and competing claims of legitimacy. Neighboring governments are urging restraint.", tension: 10 },
+  { headline: "Trade restrictions spark a diplomatic dispute", text: "New restrictions have disrupted cross-border commerce. Officials are discussing a negotiated review, though public criticism is growing.", tension: 8 },
+  { headline: "Talks offer a path to de-escalation", text: "Regional representatives have agreed to resume talks and establish a channel for resolving future disputes.", tension: -12 },
+  { headline: "A border incident raises tensions", text: "A confusing incident near a disputed crossing has drawn sharp statements from both sides. Independent observers are calling for an investigation.", tension: 14 },
+  { headline: "A regional accord is signed", text: "Several governments have agreed to new rules for cooperation and a forum to resolve disputes peacefully.", tension: -16 },
+];
+const BATTLE_REPORTS = [
+  "A clash near {region} has damaged infrastructure and displaced nearby residents. Relief agencies are seeking safe access.",
+  "Fighting around {region} has intensified. Both sides report losses, while mediators press for a pause in hostilities.",
+  "A brief battle near {region} ended without a decisive change. Local services are strained and civilians are being assisted.",
+  "After days of clashes around {region}, a temporary pause has allowed aid to reach affected communities.",
+];
+const PROCEDURAL_SITUATIONS = [
+  { subject: "a sudden change to the unit schedule", challenge: "Several teams have conflicting commitments and need a workable plan.", stat: "leadership" },
+  { subject: "a new teammate joining your section", challenge: "They have useful experience but need help learning how this team works.", stat: "bonds" },
+  { subject: "an unexpected equipment delay", challenge: "The team needs to adjust its routine while the issue is handled through the proper channels.", stat: "readiness" },
+  { subject: "a disagreement over shared responsibilities", challenge: "People have different ideas about what was agreed, and the work still needs to get done.", stat: "conduct" },
+  { subject: "a demanding stretch of work", challenge: "The pace is starting to affect morale, so the team needs a sustainable way forward.", stat: "wellness" },
+  { subject: "a handoff between shifts", challenge: "A few important details could be missed unless someone makes the handoff clear.", stat: "readiness" },
+];
 
 function loadState() {
   try {
@@ -333,13 +358,38 @@ function render() {
   recordCount.textContent = String(state.records.length);
   careerView.hidden = activeView !== "career";
   recordsView.hidden = activeView !== "records";
+  newsView.hidden = activeView !== "news";
   document.querySelectorAll(".nav-button").forEach((button) => {
     const active = button.dataset.view === activeView;
     button.classList.toggle("active", active);
     button.setAttribute("aria-current", active ? "page" : "false");
   });
   if (activeView === "career") renderCareer();
-  else renderRecords();
+  else if (activeView === "records") renderRecords();
+  else renderNews();
+}
+
+function renderNews() {
+  const career = state.active;
+  if (career) normalizeCareer(career);
+  const world = career?.world;
+  const entries = world?.news || [];
+  newsView.innerHTML = `
+    <div class="records-heading">
+      <p class="eyebrow">World desk / ${career ? `Year ${career.year}` : "Awaiting a new story"}</p>
+      <h1>News &amp; affairs</h1>
+      <p>Follow political developments, conflicts, and ceasefires shaping the world around your service.</p>
+    </div>
+    ${career ? `<section class="world-status">
+      <div><span class="world-label">Regional tension</span><strong>${world.tension} / 100</strong><div class="meter" role="progressbar" aria-label="Regional tension" aria-valuenow="${world.tension}" aria-valuemin="0" aria-valuemax="100"><span style="width:${world.tension}%"></span></div></div>
+      <div><span class="world-label">Conflict status</span><strong class="${world.war ? "war-active" : "war-peace"}">${world.war ? `Active: ${escapeHtml(world.war.name)}` : "No active war"}</strong>${world.war ? `<small>${escapeHtml(world.war.parties.join(" and "))} / Year ${world.war.years + 1}</small>` : "<small>Diplomatic developments may change the situation.</small>"}</div>
+    </section>` : ""}
+    ${entries.length ? `<div class="news-list">${entries.slice().reverse().map((entry) => `
+      <article class="news-item news-${escapeHtml(entry.type)}">
+        <div class="news-meta"><span>${escapeHtml(entry.type)}</span><span>${entry.year === 0 ? "Enlistment" : `Year ${entry.year}`}</span></div>
+        <h2>${escapeHtml(entry.headline)}</h2>
+        <p>${escapeHtml(entry.text)}</p>
+      </article>`).join("")}</div>` : `<div class="empty-records"><h2>No headlines yet.</h2><p>Begin a career to follow the changing political climate and world events.</p></div>`}`;
 }
 
 function renderCareer() {
@@ -406,6 +456,23 @@ function normalizeCareer(career) {
   if (!Array.isArray(career.relationships)) {
     career.relationships = generateRelationships();
     changed = true;
+  }
+  if (!career.world || typeof career.world !== "object") {
+    career.world = createWorldState();
+    changed = true;
+  } else {
+    if (!Array.isArray(career.world.news)) {
+      career.world.news = [];
+      changed = true;
+    }
+    if (!Number.isFinite(career.world.tension)) {
+      career.world.tension = 25;
+      changed = true;
+    }
+    if (!Number.isInteger(career.world.warYears)) {
+      career.world.warYears = 0;
+      changed = true;
+    }
   }
   if (changed) saveState();
 }
@@ -500,6 +567,7 @@ function beginCareer() {
     currentEvent: null,
     recentEventIds: [],
     lastOutcome: "",
+    world: createWorldState(),
   };
   selectedBranch = "";
   selectedGender = "";
@@ -529,8 +597,125 @@ function shuffle(items) {
   return shuffled;
 }
 
+function randomItem(items) {
+  return items[Math.floor(Math.random() * items.length)];
+}
+
+function randomInteger(minimum, maximum) {
+  return Math.floor(Math.random() * (maximum - minimum + 1)) + minimum;
+}
+
+function createWorldState() {
+  const development = randomItem(POLITICAL_DEVELOPMENTS);
+  return {
+    tension: randomInteger(18, 38),
+    war: null,
+    news: [{ year: 0, type: "politics", headline: development.headline, text: development.text }],
+  };
+}
+
+function addNews(career, type, headline, text) {
+  career.world.news.push({ year: career.year, type, headline, text });
+  career.world.news = career.world.news.slice(-60);
+}
+
+function startWar(career) {
+  if (career.world.war) return;
+  const parties = shuffle(WORLD_FACTIONS).slice(0, 2);
+  const name = `${parties[0]}-${parties[1]} Conflict`;
+  career.world.war = { name, parties, startedYear: career.year, years: 0 };
+  addNews(career, "war", `War begins: ${name}`, `After tensions around ${randomItem(WORLD_REGIONS)} escalated, ${parties[0]} and ${parties[1]} have entered open conflict. International mediators are calling for restraint.`);
+}
+
+function endWar(career, reason) {
+  const war = career.world.war;
+  if (!war) return;
+  addNews(career, "peace", `War ends: ${war.name}`, `${war.parties.join(" and ")} have agreed to ${reason}. The agreement ends active fighting, though recovery and negotiations will continue.`);
+  career.world.war = null;
+  career.world.tension = Math.min(career.world.tension, 35);
+}
+
+function advanceWorldState(career) {
+  const world = career.world;
+  if (world.war) {
+    world.war.years += 1;
+    const region = randomItem(WORLD_REGIONS);
+    const report = randomItem(BATTLE_REPORTS).replace("{region}", region);
+    addNews(career, "battle", `Battle reported near ${region}`, report);
+    if (world.war.years >= 5 || (world.war.years >= 2 && Math.random() < 0.35)) {
+      endWar(career, randomItem(["a negotiated ceasefire", "a peace agreement", "an internationally monitored truce"]));
+    }
+    return;
+  }
+  const development = randomItem(POLITICAL_DEVELOPMENTS);
+  world.tension = Math.max(0, Math.min(100, world.tension + development.tension + randomInteger(-4, 4)));
+  addNews(career, "politics", development.headline, development.text);
+  if (world.tension >= 72) startWar(career);
+}
+
+function generatePoliticalEvent(career) {
+  const region = randomItem(WORLD_REGIONS);
+  const faction = randomItem(WORLD_FACTIONS);
+  if (career.world.war) {
+    const otherParty = randomItem(career.world.war.parties);
+    return {
+      title: randomItem(["Ceasefire talks", "A diplomatic opening", "Pressure for a truce"]),
+      text: `Mediators have opened a channel between ${otherParty} and its opponent in the ${career.world.war.name}. The parties are weighing a pause in fighting around ${region}.`,
+      political: { headline: "Mediators seek a ceasefire", type: "politics" },
+      options: [
+        { title: "Support the proposed ceasefire", detail: "Encourage a pause and continued negotiations.", effects: { conduct: 5, bonds: 3, worldTension: -35 }, result: "The call for a ceasefire gains support, and negotiators return to the table." },
+        { title: "Prioritize a stable, monitored agreement", detail: "Ask mediators to secure protections and verification first.", effects: { leadership: 6, conduct: 4, worldTension: -22 }, result: "Mediators add monitoring and civilian protections to the draft agreement." },
+        { title: "Maintain pressure while talks continue", detail: "Keep negotiations open without accepting an immediate pause.", effects: { readiness: 4, leadership: 4, worldTension: 12 }, result: "Talks continue, but neither side is ready to reduce its posture." },
+      ],
+    };
+  }
+  const incident = randomItem([
+    { title: "A contested vote", text: `A close election in ${faction} has sparked protests and competing claims. Regional observers are asking neighboring governments to avoid inflaming the dispute.`, tension: 19 },
+    { title: "A border investigation", text: `Officials disagree about an incident near ${region}. ${faction} has requested an independent review, while local communities want reassurance.`, tension: 16 },
+    { title: "A sanctions debate", text: `A proposed package of trade restrictions against ${faction} has divided regional partners. Diplomats warn that a rushed response could close off negotiations.`, tension: 13 },
+    { title: "A fragile diplomatic summit", text: `Delegates meeting near ${region} have made limited progress on a long-running dispute. A public show of support could strengthen the talks or harden opposition.`, tension: 10 },
+    { title: "A humanitarian corridor proposal", text: `Aid groups have proposed a protected route through ${region}. Neighboring governments disagree on how the arrangement should be supervised.`, tension: 8 },
+  ]);
+  return {
+    title: incident.title,
+    text: incident.text,
+    political: { headline: incident.title, type: "politics" },
+    options: [
+      { title: "Back independent mediation", detail: "Support fact-finding and a negotiated response.", effects: { conduct: 5, bonds: 4, worldTension: -incident.tension }, result: "The call for independent mediation is heard, creating room for further talks." },
+      { title: "Coordinate a measured regional response", detail: "Work with partners while keeping diplomatic channels open.", effects: { leadership: 6, readiness: 3, worldTension: Math.round(incident.tension / 2) }, result: "Regional partners agree on a measured response and keep a channel open for negotiation." },
+      { title: "Call for a firm public stance", detail: "Signal support for a stronger response to the dispute.", effects: { leadership: 4, readiness: 5, worldTension: incident.tension }, result: "The firm statement draws attention to the dispute, but raises concern that tensions may grow." },
+    ],
+  };
+}
+
+function generateProceduralEvent(career) {
+  const situation = randomItem(PROCEDURAL_SITUATIONS);
+  const setting = randomItem(["during a routine shift", "ahead of an inspection", "while preparing a team handoff", "during a busy training period", "as the unit adjusts to a new schedule"]);
+  const teamAction = randomItem(["check in with the people involved", "make a short plan and confirm responsibilities", "ask an experienced colleague to review the next steps"]);
+  const title = randomItem(["A changing routine", "A team challenge", "An unexpected adjustment", "A chance to steady the team"]);
+  return {
+    title,
+    text: `While working as a ${career.assignment} in the ${career.branch}, you encounter ${situation.subject} ${setting}. ${situation.challenge}`,
+    options: [
+      { title: "Help the team make a clear plan", detail: "Coordinate responsibilities and keep everyone informed.", effects: { [situation.stat]: 8, leadership: 3 }, result: `You ${teamAction}. The team agrees on practical next steps and keeps the work moving.` },
+      { title: "Ask for guidance before acting", detail: "Check the relevant process and confirm the right point of contact.", effects: { conduct: 7, readiness: 4 }, result: "You confirm the proper process with an experienced colleague, then help the team follow it." },
+      { title: "Offer practical support to a teammate", detail: "Take on a manageable part of the work and stay in touch.", effects: { bonds: 7, wellness: 3 }, result: "You offer focused help and check that the workload stays manageable for everyone." },
+    ],
+  };
+}
+
 function generateCareerEvent(career) {
   const recent = career.recentEventIds || [];
+  if (Math.random() < 0.3) {
+    const event = generatePoliticalEvent(career);
+    event.id = `political-${randomInteger(1, 1000000000)}`;
+    return event;
+  }
+  if (Math.random() < 0.4) {
+    const event = generateProceduralEvent(career);
+    event.id = `procedural-${randomInteger(1, 1000000000)}`;
+    return event;
+  }
   const available = CAREER_EVENTS
     .map((event, index) => ({ event, id: `event-${index}` }))
     .filter(({ event, id }) => !recent.includes(id)
@@ -742,11 +927,14 @@ function renderEffectPreview(effects = {}) {
     wellness: "Wellbeing",
     merit: "Merit",
     deployment: "Deployment",
+    worldTension: "Regional tension",
   };
   const gains = Object.entries(effects)
-    .filter(([key, value]) => key in labels && value > 0)
-    .map(([key, value]) => key === "deployment" ? labels[key] : `${labels[key]} +${value}`);
-  return gains.length ? `<small class="effect-preview">Growth: ${escapeHtml(gains.join(" · "))}</small>` : "";
+    .filter(([key, value]) => key in labels && (key === "worldTension" ? value !== 0 : value > 0))
+    .map(([key, value]) => key === "deployment"
+      ? labels[key]
+      : `${labels[key]} ${value > 0 ? "+" : ""}${value}`);
+  return gains.length ? `<small class="effect-preview">Impact: ${escapeHtml(gains.join(" · "))}</small>` : "";
 }
 
 function renderStat(label, value) {
@@ -851,6 +1039,7 @@ function advanceYear() {
   career.currentEvent = null;
   selectedConversationContactId = null;
   career.history.push({ year: career.year, title: `Year ${career.year} begins`, text: "A new year of service begins, bringing fresh opportunities and challenges." });
+  advanceWorldState(career);
   if (career.year % 5 === 0) career.stats.wellness = Math.min(100, career.stats.wellness + 3);
   saveState();
   render();
@@ -887,6 +1076,15 @@ function chooseOption(index) {
     .sort((left, right) => right[1] - left[1]);
 
   applyCareerEffects(career, option.effects);
+  if (Number.isFinite(option.effects?.worldTension)) {
+    career.world.tension = Math.max(0, Math.min(100, career.world.tension + option.effects.worldTension));
+    addNews(career, event.political.type, event.political.headline, `${option.result} Regional tension is now ${career.world.tension} out of 100.`);
+    if (career.world.war && career.world.tension <= 18) {
+      endWar(career, "a negotiated ceasefire");
+    } else if (!career.world.war && career.world.tension >= 72) {
+      startWar(career);
+    }
+  }
   const milestone = awardDevelopment(career, 20, attributeGains[0]?.[0]);
   const outcome = [option.result, milestone].filter(Boolean).join(" ");
   career.lastOutcome = outcome;
