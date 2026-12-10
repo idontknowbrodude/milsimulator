@@ -5,7 +5,7 @@ const BRANCHES = {
   Army: {
     description: "Land service",
     assignment: ["Logistics Specialist", "Communications Specialist", "Medical Support Specialist", "Personnel Specialist"],
-    ranks: ["Private", "Private", "Private First Class", "Specialist", "Sergeant", "Staff Sergeant", "Sergeant First Class", "Master Sergeant", "Sergeant Major"],
+    ranks: ["Private", "Private First Class", "Specialist", "Sergeant", "Staff Sergeant", "Sergeant First Class", "Master Sergeant", "Sergeant Major"],
     achievement: "Army Achievement Medal",
   },
   Navy: {
@@ -263,7 +263,7 @@ const MONTHLY_ENCOUNTERS = [
 ];
 
 const ACTIVITIES_PER_YEAR = 12;
-const PROMOTION_TIME_REQUIREMENT = 2;
+const PROMOTION_TIME_REQUIREMENT = 1;
 const PROMOTION_DEVELOPMENT_REQUIREMENT = 1;
 const PROMOTION_MERIT_REQUIREMENT = 2;
 const CONTACT_NAMES = ["Avery", "Morgan", "Jordan", "Casey", "Taylor", "Riley", "Cameron", "Sam", "Jamie", "Drew"];
@@ -474,6 +474,10 @@ function normalizeCareer(career) {
     career.relationships = generateRelationships();
     changed = true;
   }
+  if (!career.name) {
+    career.name = generateMemberName(career.relationships);
+    changed = true;
+  }
   if (!career.world || typeof career.world !== "object") {
     career.world = createWorldState();
     changed = true;
@@ -504,6 +508,11 @@ function generateRelationships() {
     role: roles[index],
     value: values[index],
   }));
+}
+
+function generateMemberName(relationships) {
+  const availableNames = CONTACT_NAMES.filter((name) => !relationships.some((person) => person.name === name));
+  return randomItem(availableNames.length ? availableNames : CONTACT_NAMES);
 }
 
 function renderEnlistment() {
@@ -721,6 +730,26 @@ function generateProceduralEvent(career) {
   };
 }
 
+function generateMediaBriefingEvent(career) {
+  const roleDetail = career.rankIndex < 4
+    ? "Your role is to verify routine details through your supervisor, not speak for the service."
+    : "You help prepare verified details through your chain of command while the designated spokesperson handles questions.";
+  return {
+    id: `briefing-${randomInteger(1, 1000000000)}`,
+    title: "Senior leadership briefs the press",
+    text: `After a policy announcement, a senior service leader meets with reporters. ${roleDetail}`,
+    publicAffairs: {
+      headline: "Senior service leadership briefs the press",
+      text: "A designated senior spokesperson answered reporters' questions following a policy announcement. Unit personnel supported the briefing through established channels.",
+    },
+    options: [
+      { title: "Route questions to public affairs", detail: "Keep media requests with the designated spokesperson.", effects: { conduct: 6, bonds: 2 }, result: "You direct questions to the public affairs office and keep the chain of command informed." },
+      { title: "Verify routine details with your supervisor", detail: "Pass along confirmed information without speculation.", effects: { readiness: 5, conduct: 4 }, result: "You check the details with your supervisor before they are passed to the briefing team." },
+      { title: "Stay focused on your assigned duties", detail: "Let the designated team handle public statements.", effects: { wellness: 2, conduct: 3 }, result: "You remain focused on your work while the designated spokesperson handles the interview." },
+    ],
+  };
+}
+
 function generateCareerEvent(career) {
   const recent = career.recentEventIds || [];
   if (Math.random() < 0.3) {
@@ -728,6 +757,7 @@ function generateCareerEvent(career) {
     event.id = `political-${randomInteger(1, 1000000000)}`;
     return event;
   }
+  if (Math.random() < 0.1) return generateMediaBriefingEvent(career);
   if (Math.random() < 0.4) {
     const event = generateProceduralEvent(career);
     event.id = `procedural-${randomInteger(1, 1000000000)}`;
@@ -867,6 +897,34 @@ function rankName(career) {
   return BRANCHES[career.branch].ranks[Math.min(career.rankIndex, BRANCHES[career.branch].ranks.length - 1)];
 }
 
+function personnelContext(career) {
+  if (career.status === "training") {
+    return { label: "Initial training", detail: `Training phase ${career.trainingStep + 1} of ${TRAINING_EVENTS.length}` };
+  }
+  if (career.status === "deployed") {
+    const operation = career.deployment;
+    const order = DEPLOYMENT_ORDERS.find((item) => item.id === operation?.orderIds[operation.step]);
+    return { label: "Overseas deployment", detail: `${operation?.location || "Field assignment"} / ${order?.title || "Current operation"}` };
+  }
+  const event = typeof career.currentEvent === "object"
+    ? career.currentEvent
+    : Number.isInteger(career.currentEvent) ? CAREER_EVENTS[career.currentEvent] : null;
+  if (career.phase === "event" && /course|qualification|professional development/i.test(event?.title || "")) {
+    return { label: "Professional development", detail: event.title };
+  }
+  return { label: "Assigned unit", detail: career.assignment };
+}
+
+function renderPersonnelProfile(career) {
+  const context = personnelContext(career);
+  const initials = career.name.split(/\s+/).map((part) => part[0]).join("").slice(0, 2).toUpperCase();
+  return `<section class="info-card personnel-profile">
+    <h3>Personnel profile</h3>
+    <div class="personnel-identity"><span class="personnel-monogram" aria-hidden="true">${escapeHtml(initials)}</span><div><strong>${escapeHtml(career.name)}</strong><span>${escapeHtml(career.gender || "Service member")}</span></div></div>
+    <div class="personnel-context"><span>${escapeHtml(context.label)}</span><strong>${escapeHtml(context.detail)}</strong></div>
+  </section>`;
+}
+
 function renderActiveCareer(career) {
   if (career.status === "active" && career.phase === "activities") return renderActivityDashboard(career);
   const event = currentEvent(career);
@@ -942,6 +1000,7 @@ function renderActivityDashboard(career) {
 
 function renderCareerSidebar(career, canRetire, deployed) {
   return `<aside class="side-column">
+    ${renderPersonnelProfile(career)}
     <section class="info-card">
       <h3>Service profile</h3>
       <div class="rank-name">${escapeHtml(rankName(career))}</div>
@@ -998,8 +1057,12 @@ function renderPromotionProgress(career) {
   const message = atTopRank
     ? "You have reached the highest rank in this simulator."
     : eligible
-      ? `You are eligible to request review for ${escapeHtml(BRANCHES[career.branch].ranks[career.rankIndex + 1])}.`
-      : "Build time in grade, professional development, and merit through your service.";
+      ? `Requirements met. Request review for ${escapeHtml(BRANCHES[career.branch].ranks[career.rankIndex + 1])} during the activity period.`
+      : `Promotion review opens after ${[
+        career.timeInGradeYears < PROMOTION_TIME_REQUIREMENT ? `${PROMOTION_TIME_REQUIREMENT} year in grade` : "",
+        (career.developmentLevel || 0) < PROMOTION_DEVELOPMENT_REQUIREMENT ? `${PROMOTION_DEVELOPMENT_REQUIREMENT} development milestone` : "",
+        career.merit < PROMOTION_MERIT_REQUIREMENT ? `${PROMOTION_MERIT_REQUIREMENT} merit` : "",
+      ].filter(Boolean).join(", ")}.`;
   const disabled = !eligible || career.status !== "active" || career.phase !== "activities";
   return `<section class="info-card promotion-card">
     <h3>Promotion progress</h3>
@@ -1040,7 +1103,7 @@ function renderRelationships(career) {
       ${conversation}
     </article>`;
   }).join("");
-  return `<section class="info-card relationships-card"><h3>Your people</h3><p class="relationship-intro">Talk with each person once per service year. Each conversation uses one of your twelve monthly routines.</p><div class="relationship-list">${people}</div></section>`;
+  return `<section class="info-card relationships-card"><h3>Your people</h3><p class="relationship-intro">Talk with each person once per service year. A conversation uses one monthly routine. Speak with someone at 70+ rapport each year to earn +1 merit when you wrap up.</p><div class="relationship-list">${people}</div></section>`;
 }
 
 function renderEffectPreview(effects = {}) {
@@ -1166,6 +1229,7 @@ function chooseConversation(personId, optionIndex) {
 function advanceYear() {
   const career = state.active;
   if (!career || career.status !== "active" || career.phase !== "activities" || !career.actionsThisYear) return;
+  const earnedRecommendation = career.relationships.some((person) => person.value >= 70 && person.lastTalkedYear === career.year);
   career.year += 1;
   career.timeInGradeYears += 1;
   career.actionsThisYear = 0;
@@ -1174,6 +1238,11 @@ function advanceYear() {
   career.currentEvent = null;
   selectedConversationContactId = null;
   career.history.push({ year: career.year, title: `Year ${career.year} begins`, text: "A new year of service begins, bringing fresh opportunities and challenges." });
+  if (earnedRecommendation) {
+    career.merit += 1;
+    career.history.push({ year: career.year, title: "Trusted colleague recommendation", text: "A strong working relationship earned a positive recommendation and 1 merit." });
+    showNotice("Trusted colleague recommendation earned: +1 merit.");
+  }
   advanceWorldState(career);
   if (career.year % 5 === 0) career.stats.wellness = Math.min(100, career.stats.wellness + 3);
   saveState();
@@ -1219,6 +1288,9 @@ function chooseOption(index) {
     } else if (!career.world.war && career.world.tension >= 72) {
       startWar(career);
     }
+  }
+  if (event.publicAffairs) {
+    addNews(career, "briefing", event.publicAffairs.headline, event.publicAffairs.text);
   }
   const milestone = awardDevelopment(career, 20, attributeGains[0]?.[0]);
   const outcome = [option.result, milestone].filter(Boolean).join(" ");
