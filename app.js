@@ -1,4 +1,3 @@
-"use strict";
 
 const STORAGE_KEY = "field-notes-simulator-v1";
 
@@ -257,11 +256,32 @@ const PROMOTION_MERIT_REQUIREMENT = 2;
 const CONTACT_NAMES = ["Avery", "Morgan", "Jordan", "Casey", "Taylor", "Riley", "Cameron", "Sam", "Jamie", "Drew"];
 const CONTACT_ROLES = ["Teammate", "Supervisor", "Mentor", "Unit colleague"];
 const INITIAL_RELATIONSHIPS = [28, 47, 64, 78];
+const CONVERSATION_OPTIONS = [
+  {
+    title: "Ask how they've been doing",
+    detail: "Give them room to talk and listen without rushing to fix things.",
+    effects: { bonds: 4, wellness: 2 },
+    result: "You make time to listen. They appreciate being asked and heard.",
+  },
+  {
+    title: "Share something about your own life",
+    detail: "Be open about what's been on your mind and invite an honest conversation.",
+    effects: { bonds: 5, wellness: 3 },
+    result: "You share what's been on your mind. The conversation feels more mutual.",
+  },
+  {
+    title: "Talk through a challenge together",
+    detail: "Compare perspectives and agree on a practical next step.",
+    effects: { bonds: 3, leadership: 2, conduct: 2 },
+    result: "You talk through the challenge together and agree on a practical next step.",
+  },
+];
 
 const initialState = () => ({ active: null, records: [] });
 let state = loadState();
 let selectedBranch = "";
 let selectedGender = "";
+let selectedConversationContactId = null;
 let activeView = "career";
 let noticeTimer;
 
@@ -336,6 +356,7 @@ function renderCareer() {
       saveState();
       render();
     });
+    careerView.querySelector("#restart-career")?.addEventListener("click", restartCareer);
     return;
   }
   careerView.innerHTML = renderActiveCareer(career);
@@ -344,11 +365,24 @@ function renderCareer() {
   });
   careerView.querySelector("#continue-career")?.addEventListener("click", continueCareer);
   careerView.querySelector("#retire-career")?.addEventListener("click", retireCareer);
+  careerView.querySelector("#restart-career")?.addEventListener("click", restartCareer);
   careerView.querySelectorAll("[data-activity]").forEach((button) => {
     button.addEventListener("click", () => chooseActivity(button.dataset.activity));
   });
   careerView.querySelectorAll("[data-contact-action]").forEach((button) => {
-    button.addEventListener("click", () => connectWithPerson(button.dataset.contactAction));
+    button.addEventListener("click", () => openConversation(button.dataset.contactAction));
+  });
+  careerView.querySelectorAll("[data-conversation-option]").forEach((button) => {
+    button.addEventListener("click", () => chooseConversation(
+      button.dataset.personId,
+      Number(button.dataset.conversationOption),
+    ));
+  });
+  careerView.querySelectorAll("[data-conversation-cancel]").forEach((button) => {
+    button.addEventListener("click", () => {
+      selectedConversationContactId = null;
+      render();
+    });
   });
   careerView.querySelector("#advance-year")?.addEventListener("click", advanceYear);
   careerView.querySelector("#request-promotion")?.addEventListener("click", requestPromotion);
@@ -581,7 +615,7 @@ function renderActivityDashboard(career) {
         <section class="event-card activity-hub">
           <p class="eyebrow">Your time / Your choice</p>
           <h2>What would you like to do?</h2>
-          <p>Choose a monthly routine in any order, check in with people, and decide when you are ready to move on. Each choice covers a month; wrapping early fast-forwards the rest of the year.</p>
+          <p>Choose a monthly routine in any order, talk with people, and decide when you are ready to move on. Each choice covers a month; wrapping early fast-forwards the rest of the year.</p>
           <div class="activity-progress"><span>Monthly routines this year</span><strong>${career.actionsThisYear} / ${ACTIVITIES_PER_YEAR}</strong></div>
           <div class="meter" role="progressbar" aria-label="Monthly routines completed this year" aria-valuenow="${career.actionsThisYear}" aria-valuemin="0" aria-valuemax="${ACTIVITIES_PER_YEAR}"><span style="width:${career.actionsThisYear / ACTIVITIES_PER_YEAR * 100}%"></span></div>
           ${activities}
@@ -623,6 +657,11 @@ function renderCareerSidebar(career, canRetire, deployed) {
     <section class="info-card medal-card">
       <h3>Decorations</h3>
       ${career.medals.length ? `<div class="medal-list">${career.medals.map((medal) => `<div class="medal-item"><span class="medal-icon">✦</span><span>${escapeHtml(medal)}</span></div>`).join("")}</div>` : `<p class="empty-medals">No decorations recorded yet. They are earned through service.</p>`}
+    </section>
+    <section class="info-card restart-card">
+      <h3>Run controls</h3>
+      <p class="small-copy">Discard this career and start over without adding it to your records.</p>
+      <button id="restart-career" class="restart-button" type="button">Restart without saving</button>
     </section>
     ${canRetire && !deployed ? `<section class="info-card"><h3>Next chapter</h3><p class="small-copy">You have completed 20 years of service and are eligible to retire.</p><button id="retire-career" class="retire-button" type="button">Retire and save this story</button></section>` : ""}
   </aside>`;
@@ -666,15 +705,32 @@ function renderRelationships(career) {
     const sentiment = value >= 60 ? "positive" : value < 40 ? "negative" : "neutral";
     const sentimentLabel = sentiment === "positive" ? "Likes you" : sentiment === "negative" ? "Dislikes you" : "Neutral";
     const disabled = career.status !== "active" || career.phase !== "activities"
-      || career.actionsThisYear >= ACTIVITIES_PER_YEAR || value >= 100;
+      || career.actionsThisYear >= ACTIVITIES_PER_YEAR || value >= 100
+      || person.lastTalkedYear === career.year;
+    const conversation = selectedConversationContactId === person.id
+      ? `<div class="conversation-panel">
+          <p>Choose what to say. A conversation uses one monthly routine.</p>
+          <div class="conversation-options">${CONVERSATION_OPTIONS.map((option, index) => `
+            <button class="conversation-choice" type="button" data-person-id="${escapeHtml(person.id)}" data-conversation-option="${index}">
+              <strong>${escapeHtml(option.title)}</strong><small>${escapeHtml(option.detail)}</small>${renderEffectPreview(option.effects)}
+            </button>`).join("")}</div>
+          <button class="conversation-cancel" type="button" data-conversation-cancel>Cancel</button>
+        </div>`
+      : "";
+    const actionLabel = value >= 100
+      ? "Rapport at maximum"
+      : person.lastTalkedYear === career.year
+        ? "Talked this year"
+        : "Talk";
     return `<article class="relationship-person">
       <div class="relationship-heading"><strong>${escapeHtml(person.name)}</strong><span>${escapeHtml(person.role)}</span></div>
       <div class="relationship-status ${sentiment}">${sentimentLabel}<span>${value} / 100</span></div>
       <div class="relationship-meter" role="progressbar" aria-label="${escapeHtml(person.name)} rapport" aria-valuenow="${value}" aria-valuemin="0" aria-valuemax="100"><span class="${sentiment}" style="width:${value}%"></span></div>
-      <button class="relationship-action" type="button" data-contact-action="${escapeHtml(person.id)}" ${disabled ? "disabled" : ""}>${value >= 100 ? "Rapport at maximum" : "Check in (+6 rapport)"}</button>
+      <button class="relationship-action" type="button" data-contact-action="${escapeHtml(person.id)}" ${disabled ? "disabled" : ""}>${actionLabel}</button>
+      ${conversation}
     </article>`;
   }).join("");
-  return `<section class="info-card relationships-card"><h3>Your people</h3><p class="relationship-intro">Relationships grow through everyday effort.</p><div class="relationship-list">${people}</div></section>`;
+  return `<section class="info-card relationships-card"><h3>Your people</h3><p class="relationship-intro">Talk with each person once per service year. Each conversation uses one of your twelve monthly routines.</p><div class="relationship-list">${people}</div></section>`;
 }
 
 function renderEffectPreview(effects = {}) {
@@ -754,17 +810,31 @@ function chooseActivity(activityId) {
   render();
 }
 
-function connectWithPerson(personId) {
+function openConversation(personId) {
   const career = state.active;
   const person = career?.relationships.find((contact) => contact.id === personId);
   if (!career || career.status !== "active" || career.phase !== "activities"
-    || career.actionsThisYear >= ACTIVITIES_PER_YEAR || !person || person.value >= 100) return;
+    || career.actionsThisYear >= ACTIVITIES_PER_YEAR || !person || person.value >= 100
+    || person.lastTalkedYear === career.year) return;
+  selectedConversationContactId = personId;
+  render();
+}
+
+function chooseConversation(personId, optionIndex) {
+  const career = state.active;
+  const person = career?.relationships.find((contact) => contact.id === personId);
+  const option = CONVERSATION_OPTIONS[optionIndex];
+  if (!career || career.status !== "active" || career.phase !== "activities"
+    || career.actionsThisYear >= ACTIVITIES_PER_YEAR || !person || person.value >= 100
+    || person.lastTalkedYear === career.year || !option) return;
   person.value = Math.min(100, person.value + 6);
-  applyCareerEffects(career, { bonds: 2 });
+  person.lastTalkedYear = career.year;
+  applyCareerEffects(career, option.effects);
   const milestone = awardDevelopment(career, 10, "bonds");
-  const outcome = `You check in with ${person.name}. Your rapport improves. ${milestone}`.trim();
+  const outcome = `${option.result} Your rapport improves. ${milestone}`.trim();
   career.actionsThisYear += 1;
-  career.history.push({ year: career.year, title: `Checked in with ${person.name}`, text: outcome });
+  career.history.push({ year: career.year, title: `Conversation with ${person.name}`, text: outcome });
+  selectedConversationContactId = null;
   saveState();
   showNotice(outcome);
   render();
@@ -779,6 +849,7 @@ function advanceYear() {
   career.phase = "event";
   career.legacyNextYear = false;
   career.currentEvent = null;
+  selectedConversationContactId = null;
   career.history.push({ year: career.year, title: `Year ${career.year} begins`, text: "A new year of service begins, bringing fresh opportunities and challenges." });
   if (career.year % 5 === 0) career.stats.wellness = Math.min(100, career.stats.wellness + 3);
   saveState();
@@ -873,6 +944,23 @@ function continueCareer() {
   render();
 }
 
+function restartCareer() {
+  const career = state.active;
+  if (!career) return;
+  const alreadySaved = state.records.some((record) => record.id === career.id);
+  const confirmation = alreadySaved
+    ? "This career is already in Service records. Restarting will permanently remove its record and discard the run. Continue?"
+    : "This will permanently discard the current career without saving it to Service records. Start a new career?";
+  if (!window.confirm(confirmation)) return;
+  state.records = state.records.filter((record) => record.id !== career.id);
+  state.active = null;
+  selectedBranch = "";
+  selectedGender = "";
+  saveState();
+  render();
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
 function retireCareer() {
   const career = state.active;
   if (!career || career.year < 20 || career.status === "deployed") return;
@@ -908,6 +996,7 @@ function renderTerminal(career) {
         <button id="start-another" class="primary-button" type="button">Begin a new story <span aria-hidden="true">→</span></button>
         <span class="small-copy">Your previous story remains saved.</span>
       </div>
+      <button id="restart-career" class="restart-button terminal-restart" type="button">Remove this run from records and restart without saving</button>
     </div>`;
 }
 

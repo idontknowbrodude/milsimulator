@@ -299,6 +299,17 @@ h3 { font-size: 16px; }
 .relationship-action { margin-top: 9px; padding: 0; border: 0; background: transparent; color: var(--olive); cursor: pointer; font-size: 10px; }
 .relationship-action:hover:not(:disabled) { color: var(--ink); }
 .relationship-action:disabled { color: var(--faint); cursor: not-allowed; }
+.conversation-panel { margin-top: 12px; padding: 11px; border-left: 2px solid var(--olive); background: #202a24; }
+.conversation-panel > p { margin: 0 0 9px; color: var(--muted); font-size: 10px; line-height: 1.5; }
+.conversation-options { display: grid; gap: 7px; }
+.conversation-choice { padding: 9px; border: 1px solid var(--line); background: #18211d; color: var(--ink); cursor: pointer; text-align: left; }
+.conversation-choice:hover { border-color: #78815f; background: #263229; }
+.conversation-choice strong, .conversation-choice small { display: block; }
+.conversation-choice strong { font-size: 10px; font-weight: 600; }
+.conversation-choice small { margin-top: 4px; color: var(--muted); font-size: 9px; line-height: 1.5; }
+.conversation-choice .effect-preview { color: var(--olive); font: 8px var(--mono); letter-spacing: .02em; }
+.conversation-cancel { margin-top: 8px; padding: 0; border: 0; background: transparent; color: var(--muted); cursor: pointer; font-size: 9px; }
+.conversation-cancel:hover { color: var(--ink); }
 .career-facts { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
 .time-in-grade { display: flex; justify-content: space-between; margin-top: 15px; padding-top: 13px; border-top: 1px solid var(--line); color: var(--muted); font-size: 10px; }
 .time-in-grade strong { color: var(--olive); font: 10px var(--mono); }
@@ -318,6 +329,9 @@ h3 { font-size: 16px; }
 .empty-medals { color: var(--muted); font-size: 11px; line-height: 1.6; }
 .retire-button { width: 100%; padding: 11px; border: 1px solid #6f5c48; background: transparent; color: var(--amber); cursor: pointer; font-size: 11px; }
 .retire-button:hover { background: #30291f; }
+.restart-button { width: 100%; padding: 11px; border: 1px solid #744c45; background: transparent; color: var(--red); cursor: pointer; font-size: 10px; font-weight: 600; }
+.restart-button:hover { background: #302321; }
+.terminal-restart { max-width: 340px; margin-top: 20px; }
 
 .timeline { display: grid; gap: 0; margin-top: 24px; }
 .timeline-item { position: relative; padding: 0 0 19px 19px; border-left: 1px solid var(--line); }
