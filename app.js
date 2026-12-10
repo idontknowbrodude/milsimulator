@@ -6,7 +6,7 @@ const BRANCHES = {
   Army: {
     description: "Land service",
     assignment: ["Logistics Specialist", "Communications Specialist", "Medical Support Specialist", "Personnel Specialist"],
-    ranks: ["Private", "Private Second Class", "Private First Class", "Specialist", "Sergeant", "Staff Sergeant", "Sergeant First Class", "Master Sergeant", "Sergeant Major"],
+    ranks: ["Private", "Private", "Private First Class", "Specialist", "Sergeant", "Staff Sergeant", "Sergeant First Class", "Master Sergeant", "Sergeant Major"],
     achievement: "Army Achievement Medal",
   },
   Navy: {
@@ -112,7 +112,7 @@ const CAREER_EVENTS = [
     title: "Deployment opportunity",
     text: "Your unit is preparing for an overseas assignment. Volunteers are being considered, and the decision will affect your family and your team.",
     options: [
-      { title: "Volunteer for the assignment", detail: "Take on a challenging tour away from home. There is some added uncertainty.", effects: { readiness: 7, leadership: 5, merit: 2, deployment: true }, risk: 0.025, result: "You volunteer and are selected. The tour is demanding, but you and your team support one another through it.", riskResult: "You volunteer and are selected. During the tour, you are killed in the line of duty. Your service and the people you supported are recorded with honor." },
+      { title: "Volunteer for the assignment", detail: "Take on a challenging tour away from home.", effects: { readiness: 7, leadership: 5, merit: 2, deployment: true }, result: "You volunteer and are selected. The tour is demanding, but you and your team support one another through it." },
       { title: "Ask your family and supervisor before deciding", detail: "Take time to understand what the assignment would mean.", effects: { conduct: 6, bonds: 4 }, result: "After thoughtful conversations, you decide this is not the right time. Your supervisor respects the care you took with the decision." },
       { title: "Stay with your current unit", detail: "Continue the work your team is doing at home station.", effects: { readiness: 4, conduct: 5 }, result: "You remain with your unit and help keep its day-to-day work running smoothly." },
     ],
@@ -126,7 +126,137 @@ const CAREER_EVENTS = [
       { title: "Thank them and focus on your current duties", detail: "Keep building consistency before taking on more.", effects: { conduct: 6, wellness: 3 }, result: "You thank your supervisor and continue to deliver reliable work." },
     ],
   },
+  {
+    title: "A discrepancy in the records",
+    text: "While reviewing routine paperwork, you notice a detail that does not match the source record. The deadline is close, but accuracy matters.",
+    options: [
+      { title: "Verify it with the original source", detail: "Take the time to confirm the facts before submitting.", effects: { conduct: 8, readiness: 4 }, result: "You check the source, correct the discrepancy, and leave a clear note for the next reviewer." },
+      { title: "Ask a colleague to review it with you", detail: "Use a second set of eyes and share what you find.", effects: { bonds: 6, conduct: 6 }, result: "Together, you find the mismatch and correct it before the deadline." },
+      { title: "Tell your supervisor the deadline may slip", detail: "Raise the issue early rather than submit uncertain information.", effects: { leadership: 5, conduct: 7 }, result: "You explain the issue early. The team adjusts its schedule and submits a verified record." },
+    ],
+  },
+  {
+    title: "A teammate needs a hand",
+    text: "A colleague is balancing a demanding personal situation with a full workload. You have your own responsibilities, but notice a task that could be shared.",
+    options: [
+      { title: "Offer specific, practical help", detail: "Agree on one task you can take on without making promises you cannot keep.", effects: { bonds: 8, leadership: 4 }, result: "You agree on a manageable way to help and encourage your teammate to use the support available to them." },
+      { title: "Help them speak with the supervisor", detail: "Support an honest conversation about workload and available options.", effects: { bonds: 6, conduct: 5, wellness: 4 }, result: "You help them prepare for a conversation. The supervisor works with them on a realistic plan." },
+      { title: "Keep your commitments and check in later", detail: "Protect your own workload while making time to follow up.", effects: { conduct: 5, wellness: 3, bonds: 4 }, result: "You finish your assigned work and check back in. Your teammate appreciates the follow-through." },
+    ],
+  },
+  {
+    title: "A chance to learn",
+    text: "An experienced service member offers to walk you through a task that is new to you. The work is not urgent, but learning it would make the team more flexible.",
+    options: [
+      { title: "Set aside time to learn the process", detail: "Build a skill with guidance from someone experienced.", effects: { readiness: 9, conduct: 3 }, result: "You work through the process under supervision and make notes to help you practice it correctly." },
+      { title: "Ask questions and take notes", detail: "Focus on understanding the standard before trying it yourself.", effects: { readiness: 6, bonds: 4 }, result: "You ask focused questions and leave with a clear reference for the next time the task comes up." },
+      { title: "Offer to teach the basics to the rest of the team", detail: "Share what you learned, while keeping an experienced reviewer involved.", effects: { leadership: 6, bonds: 4 }, result: "You share the basics with your teammates and make sure an experienced colleague checks the details." },
+    ],
+  },
+  {
+    title: "A safety concern",
+    text: "During routine work, you spot a condition that could cause an avoidable injury or damage. The task can pause while the concern is checked.",
+    options: [
+      { title: "Pause and report it through the proper channel", detail: "Follow local procedures and let the responsible person assess it.", effects: { conduct: 8, readiness: 4 }, result: "You pause the affected task and report what you observed. The responsible staff assess it before work resumes." },
+      { title: "Ask a qualified colleague to verify what you saw", detail: "Get the right expertise before drawing conclusions.", effects: { conduct: 6, bonds: 4 }, result: "A qualified colleague confirms the concern and helps route it to the people responsible for fixing it." },
+      { title: "Document the concern and notify your supervisor", detail: "Make the issue visible so it can be tracked to resolution.", effects: { leadership: 5, conduct: 6 }, result: "You document the issue and notify your supervisor, who assigns follow-up through the normal process." },
+    ],
+  },
+  {
+    title: "A demanding schedule",
+    text: "Several deadlines have landed in the same week. Your team can meet them, but only if everyone has a clear view of priorities and available time.",
+    options: [
+      { title: "Help the team map out the work", detail: "Make dependencies and realistic time estimates visible.", effects: { leadership: 7, readiness: 5 }, result: "You help list the tasks and dependencies. The team agrees on priorities and flags a conflict early." },
+      { title: "Ask your supervisor to confirm priorities", detail: "Clarify what can move instead of letting quality slip.", effects: { conduct: 7, wellness: 3 }, result: "Your supervisor clarifies what is most important and adjusts one deadline before the workload becomes unmanageable." },
+      { title: "Coordinate with a teammate", detail: "Share progress and avoid duplicating effort.", effects: { bonds: 6, readiness: 5 }, result: "You coordinate closely, avoid duplicated work, and give the team an accurate progress update." },
+    ],
+  },
+  {
+    title: "Community support",
+    text: "Your unit has been asked to help with a local community event. Participation is voluntary, and your regular duties still need to be covered.",
+    options: [
+      { title: "Volunteer after confirming your schedule", detail: "Make sure the commitment fits your assigned duties.", effects: { bonds: 5, conduct: 5, wellness: 2 }, result: "You confirm coverage with your supervisor, volunteer for a shift, and represent your unit professionally." },
+      { title: "Help organize the volunteer roster", detail: "Make participation easier for teammates with different schedules.", effects: { leadership: 6, bonds: 4 }, result: "You help organize the roster so volunteers know their times and regular duties remain covered." },
+      { title: "Pass this time and support the team at work", detail: "Keep your existing responsibilities on track.", effects: { conduct: 4, readiness: 4 }, result: "You keep essential work moving while colleagues volunteer, and make a note to join another time." },
+    ],
+  },
+  {
+    title: "Feedback after a task",
+    text: "After a routine team task, your supervisor gives you constructive feedback on one part of your work. You can apply it on the next assignment.",
+    options: [
+      { title: "Ask for an example and practice", detail: "Turn the feedback into a specific improvement.", effects: { readiness: 7, conduct: 4 }, result: "You ask for a practical example and apply it during your next task." },
+      { title: "Discuss how to measure improvement", detail: "Agree on a clear standard and follow-up.", effects: { leadership: 5, conduct: 5 }, result: "You and your supervisor agree on a clear standard and a time to check your progress." },
+      { title: "Thank them and reflect before the next task", detail: "Take the feedback seriously without overreacting.", effects: { wellness: 4, conduct: 4 }, result: "You take time to consider the feedback and use it to prepare for the next assignment." },
+    ],
+  },
 ];
+
+const ACTIVITIES = [
+  {
+    id: "formation",
+    title: "Keep up with formation and fitness",
+    detail: "Make time for regular unit routines and maintain your general fitness.",
+    effects: { readiness: 3, wellness: 2, conduct: 1 },
+    result: "You stay consistent with the routine and make time to look after your fitness.",
+  },
+  {
+    id: "duties",
+    title: "Complete your assigned duties",
+    detail: "Handle a normal shift, keep your work organized, and follow up on loose ends.",
+    effects: { conduct: 3, readiness: 2, merit: 1 },
+    result: "You complete your assigned work carefully and give the team a clear handoff.",
+  },
+  {
+    id: "practice",
+    title: "Practice your specialty",
+    detail: "Build confidence in a routine, supervised part of your assigned work.",
+    effects: { readiness: 6, conduct: 1 },
+    result: "You set aside time for deliberate practice and get useful feedback on your progress.",
+  },
+  {
+    id: "course",
+    title: "Study for a qualification",
+    detail: "Work through professional learning at a sustainable pace.",
+    effects: { readiness: 5, merit: 1 },
+    result: "You make steady progress on your studies and identify what to work on next.",
+  },
+  {
+    id: "lead",
+    title: "Take the lead on a team task",
+    detail: "Coordinate a routine project and keep the team informed.",
+    effects: { leadership: 5, bonds: 2, merit: 1 },
+    result: "You organize the work, share updates, and help the team finish together.",
+  },
+  {
+    id: "mentor",
+    title: "Share what you know",
+    detail: "Help a teammate learn a task, with an experienced person available for questions.",
+    effects: { leadership: 3, bonds: 4, conduct: 1 },
+    result: "You share practical tips and make sure your teammate knows where to get reliable guidance.",
+  },
+  {
+    id: "community",
+    title: "Volunteer in the community",
+    detail: "Make time for a local service activity while keeping your regular duties covered.",
+    effects: { conduct: 3, bonds: 2, wellness: 1 },
+    result: "You confirm your schedule, volunteer for a shift, and represent your team professionally.",
+  },
+  {
+    id: "rest",
+    title: "Rest and reset",
+    detail: "Use available downtime to recover and return with a clearer head.",
+    effects: { wellness: 7, readiness: 1 },
+    result: "You protect some downtime and come back feeling more rested.",
+  },
+];
+
+const ACTIVITIES_PER_YEAR = 12;
+const PROMOTION_TIME_REQUIREMENT = 2;
+const PROMOTION_DEVELOPMENT_REQUIREMENT = 1;
+const PROMOTION_MERIT_REQUIREMENT = 2;
+const CONTACT_NAMES = ["Avery", "Morgan", "Jordan", "Casey", "Taylor", "Riley", "Cameron", "Sam", "Jamie", "Drew"];
+const CONTACT_ROLES = ["Teammate", "Supervisor", "Mentor", "Unit colleague"];
+const INITIAL_RELATIONSHIPS = [28, 47, 64, 78];
 
 const initialState = () => ({ active: null, records: [] });
 let state = loadState();
@@ -198,6 +328,7 @@ function renderCareer() {
     return;
   }
   const career = state.active;
+  normalizeCareer(career);
   if (career.status === "retired" || career.status === "kia") {
     careerView.innerHTML = renderTerminal(career);
     careerView.querySelector("#start-another")?.addEventListener("click", () => {
@@ -213,6 +344,48 @@ function renderCareer() {
   });
   careerView.querySelector("#continue-career")?.addEventListener("click", continueCareer);
   careerView.querySelector("#retire-career")?.addEventListener("click", retireCareer);
+  careerView.querySelectorAll("[data-activity]").forEach((button) => {
+    button.addEventListener("click", () => chooseActivity(button.dataset.activity));
+  });
+  careerView.querySelectorAll("[data-contact-action]").forEach((button) => {
+    button.addEventListener("click", () => connectWithPerson(button.dataset.contactAction));
+  });
+  careerView.querySelector("#advance-year")?.addEventListener("click", advanceYear);
+  careerView.querySelector("#request-promotion")?.addEventListener("click", requestPromotion);
+}
+
+function normalizeCareer(career) {
+  let changed = false;
+  if (!career.phase) {
+    career.phase = career.status === "training" ? "training" : "event";
+    career.legacyNextYear = career.status === "active";
+    changed = true;
+  }
+  if (!Number.isInteger(career.actionsThisYear)) {
+    career.actionsThisYear = 0;
+    changed = true;
+  }
+  if (!Number.isInteger(career.timeInGradeYears)) {
+    career.timeInGradeYears = 0;
+    changed = true;
+  }
+  if (!Array.isArray(career.relationships)) {
+    career.relationships = generateRelationships();
+    changed = true;
+  }
+  if (changed) saveState();
+}
+
+function generateRelationships() {
+  const names = shuffle(CONTACT_NAMES).slice(0, INITIAL_RELATIONSHIPS.length);
+  const roles = shuffle(CONTACT_ROLES);
+  const values = shuffle(INITIAL_RELATIONSHIPS);
+  return names.map((name, index) => ({
+    id: `contact-${index}`,
+    name,
+    role: roles[index],
+    value: values[index],
+  }));
 }
 
 function renderEnlistment() {
@@ -229,7 +402,7 @@ function renderEnlistment() {
       <div class="enlistment-copy">
         <p class="eyebrow">A life in service, one decision at a time</p>
         <h1>Your story begins<br><span>with a choice.</span></h1>
-        <p class="lede">Choose a branch and your gender. Your training, specialty, relationships, deployments, and reputation will take shape through the decisions you make along the way.</p>
+        <p class="lede">Choose a branch and your gender. After training, choose how to spend your time: build skills, lead team projects, rest, volunteer, or get to know the people around you.</p>
         <div class="choice-group">
           <span class="choice-label">01 / Choose your branch</span>
           <div class="choice-grid">${branches}</div>
@@ -247,9 +420,9 @@ function renderEnlistment() {
         <p class="small-copy">Build a career through training, everyday work, friendships, and the moments that test your judgment. Promotions and decorations follow the record you build.</p>
         <div class="aside-rule"></div>
         <div class="aside-list">
-          <span>Make decisions that shape your reputation</span>
+          <span>Choose activities and set your own pace</span>
           <span>Serve in a specialty assigned to you</span>
-          <span>Retire or complete a life of service</span>
+          <span>Build relationships with a changing cast</span>
           <span>Keep each finished story in your records</span>
         </div>
       </aside>
@@ -275,15 +448,23 @@ function beginCareer() {
     gender: selectedGender,
     assignment,
     status: "training",
+    phase: "training",
     trainingStep: 0,
+    trainingOrder: shuffle(TRAINING_EVENTS.map((_, index) => index)),
     year: 0,
+    timeInGradeYears: 0,
+    actionsThisYear: 0,
     rankIndex: 0,
     merit: 0,
+    developmentXp: 0,
+    developmentLevel: 0,
     stats: { readiness: 50, leadership: 35, conduct: 50, bonds: 35, wellness: 70 },
+    relationships: generateRelationships(),
     deployments: 0,
     medals: [],
     history: [{ year: 0, title: "Enlisted", text: `Began initial training in the ${selectedBranch}.` }],
-    currentEvent: 0,
+    currentEvent: null,
+    recentEventIds: [],
     lastOutcome: "",
   };
   selectedBranch = "";
@@ -294,10 +475,36 @@ function beginCareer() {
 }
 
 function currentEvent(career) {
-  if (career.status === "training") return TRAINING_EVENTS[career.trainingStep];
+  if (career.status === "training") {
+    const trainingIndex = career.trainingOrder?.[career.trainingStep] ?? career.trainingStep;
+    return TRAINING_EVENTS[trainingIndex];
+  }
   if (career.status === "deployed") return deploymentEvent();
-  if (!career.currentEvent) career.currentEvent = Math.floor(Math.random() * CAREER_EVENTS.length);
-  return CAREER_EVENTS[career.currentEvent];
+  if (career.currentEvent && typeof career.currentEvent === "object") return career.currentEvent;
+  if (typeof career.currentEvent === "number") return CAREER_EVENTS[career.currentEvent] || CAREER_EVENTS[0];
+  career.currentEvent = generateCareerEvent(career);
+  return career.currentEvent;
+}
+
+function shuffle(items) {
+  const shuffled = items.slice();
+  for (let index = shuffled.length - 1; index > 0; index -= 1) {
+    const swapIndex = Math.floor(Math.random() * (index + 1));
+    [shuffled[index], shuffled[swapIndex]] = [shuffled[swapIndex], shuffled[index]];
+  }
+  return shuffled;
+}
+
+function generateCareerEvent(career) {
+  const recent = career.recentEventIds || [];
+  const available = CAREER_EVENTS
+    .map((event, index) => ({ event, id: `event-${index}` }))
+    .filter(({ event, id }) => !recent.includes(id)
+      && !(event.title === "Deployment opportunity" && (career.year < 2 || career.deployments > 0)));
+  const pool = available.length ? available : CAREER_EVENTS.map((event, index) => ({ event, id: `event-${index}` }));
+  const selected = pool[Math.floor(Math.random() * pool.length)];
+  career.recentEventIds = [...recent, selected.id].slice(-3);
+  return { ...selected.event, id: selected.id };
 }
 
 function deploymentEvent() {
@@ -305,9 +512,9 @@ function deploymentEvent() {
     title: "A demanding tour",
     text: "The assignment is underway. The work is tiring, and the people around you are relying on one another to get through it.",
     options: [
-      { title: "Look after your team", detail: "Check in with the people around you and ask for help when you need it.", effects: { bonds: 11, wellness: 5, merit: 2 }, result: "You make time to check on your teammates. The tour is hard, but the team comes through it together.", risk: 0.015, riskResult: "While supporting your team, you are killed in the line of duty. Your service is remembered with honor." },
-      { title: "Stay steady and follow the plan", detail: "Keep routines clear and communicate carefully.", effects: { conduct: 9, readiness: 7, merit: 1 }, result: "You stay focused, follow established guidance, and help your team maintain a steady routine.", risk: 0.01, riskResult: "You are killed in the line of duty during the tour. Your service is remembered with honor." },
-      { title: "Speak up about a concern", detail: "Raise a concern through the appropriate channels.", effects: { leadership: 7, conduct: 9 }, result: "Your concern is heard and addressed. Speaking up helps the team make a safer, clearer plan.", risk: 0.005, riskResult: "You are killed in the line of duty during the tour. Your service is remembered with honor." },
+      { title: "Look after your team", detail: "Check in with the people around you and ask for help when you need it.", effects: { bonds: 11, wellness: 5, merit: 2 }, result: "You make time to check on your teammates. The tour is hard, but the team comes through it together." },
+      { title: "Stay steady and follow the plan", detail: "Keep routines clear and communicate carefully.", effects: { conduct: 9, readiness: 7, merit: 1 }, result: "You stay focused, follow established guidance, and help your team maintain a steady routine." },
+      { title: "Speak up about a concern", detail: "Raise a concern through the appropriate channels.", effects: { leadership: 7, conduct: 9 }, result: "Your concern is heard and addressed. Speaking up helps the team make a safer, clearer plan." },
     ],
   };
 }
@@ -317,25 +524,28 @@ function rankName(career) {
 }
 
 function renderActiveCareer(career) {
+  if (career.status === "active" && career.phase === "activities") return renderActivityDashboard(career);
   const event = currentEvent(career);
   const deployed = career.status === "deployed";
   const options = career.lastOutcome ? "" : event.options.map((option, index) => `
     <button class="decision-button" type="button" data-option="${index}">
-      <span><strong>${escapeHtml(option.title)}</strong><small>${escapeHtml(option.detail)}</small></span><span class="decision-arrow" aria-hidden="true">→</span>
+      <span><strong>${escapeHtml(option.title)}</strong><small>${escapeHtml(option.detail)}</small>${renderEffectPreview(option.effects)}</span><span class="decision-arrow" aria-hidden="true">→</span>
     </button>`).join("");
   const eventContent = career.lastOutcome
     ? `<div class="outcome-card"><p class="eyebrow">Decision recorded</p><p>${escapeHtml(career.lastOutcome)}</p><button id="continue-career" class="continue-button" type="button">${career.status === "deployed" ? "Continue deployment" : "Continue your career"} →</button></div>`
     : `<div class="options">${options}</div>`;
   const canRetire = career.year >= 20 && !deployed;
+  const displayYear = career.year + (career.legacyNextYear ? 1 : 0);
   return `
+    <div class="sim-console"><span><i aria-hidden="true"></i> FIELD NOTES / PERSONNEL DESK</span><span>CAREER RECORD ${escapeHtml(career.id.slice(-6))}</span></div>
     <div class="career-layout">
       <div class="career-main">
         <div class="career-header">
-          <div><p class="eyebrow">${escapeHtml(career.branch)} / ${career.status === "training" ? "Initial training" : `Year ${career.year + 1}`}</p><h1>Your service</h1></div>
+          <div><p class="eyebrow">${escapeHtml(career.branch)} / ${career.status === "training" ? "Initial training" : `Year ${displayYear}`}</p><h1>Career dashboard</h1></div>
           <span class="status-pill ${deployed ? "deployed" : ""}">${deployed ? "Deployed" : escapeHtml(career.status)}</span>
         </div>
         <article class="event-card">
-          <p class="eyebrow">${career.status === "training" ? `Training / ${career.trainingStep + 1} of ${TRAINING_EVENTS.length}` : deployed ? "Overseas assignment" : `Year ${career.year + 1} / A decision`}</p>
+          <p class="eyebrow">${career.status === "training" ? `Training / ${career.trainingStep + 1} of ${TRAINING_EVENTS.length}` : deployed ? "Overseas assignment" : `Year ${displayYear} / A decision`}</p>
           <h2>${escapeHtml(event.title)}</h2>
           <p>${escapeHtml(event.text)}</p>
           <div class="event-meta"><span>${escapeHtml(career.branch)}</span><span>${career.status === "training" ? "Initial training" : escapeHtml(career.assignment)}</span></div>
@@ -346,32 +556,141 @@ function renderActiveCareer(career) {
           ${renderTimeline(career.history.slice(-5).reverse(), career.year)}
         </section>
       </div>
-      <aside class="side-column">
-        <section class="info-card">
-          <h3>Service profile</h3>
-          <div class="rank-name">${escapeHtml(rankName(career))}</div>
-          <div class="assignment-name">${escapeHtml(career.assignment)}<br>${escapeHtml(career.branch)}</div>
-          <div class="aside-rule"></div>
-          <div class="career-facts">
-            <div class="fact"><strong>${career.year}</strong><span>Years served</span></div>
-            <div class="fact"><strong>${career.deployments}</strong><span>Deployments</span></div>
-          </div>
-        </section>
-        <section class="info-card">
-          <h3>Personal record</h3>
-          ${renderStat("Readiness", career.stats.readiness)}
-          ${renderStat("Leadership", career.stats.leadership)}
-          ${renderStat("Conduct", career.stats.conduct)}
-          ${renderStat("Team bonds", career.stats.bonds)}
-          ${renderStat("Wellbeing", career.stats.wellness)}
-        </section>
-        <section class="info-card medal-card">
-          <h3>Decorations</h3>
-          ${career.medals.length ? `<div class="medal-list">${career.medals.map((medal) => `<div class="medal-item"><span class="medal-icon">✦</span><span>${escapeHtml(medal)}</span></div>`).join("")}</div>` : `<p class="empty-medals">No decorations recorded yet. They are earned through service.</p>`}
-        </section>
-        ${canRetire ? `<section class="info-card"><h3>Next chapter</h3><p class="small-copy">You have completed 20 years of service and are eligible to retire.</p><button id="retire-career" class="retire-button" type="button">Retire and save this story</button></section>` : ""}
-      </aside>
+      ${renderCareerSidebar(career, canRetire, deployed)}
     </div>`;
+}
+
+function renderActivityDashboard(career) {
+  const canRetire = career.year >= 20;
+  const actionsLeft = Math.max(0, ACTIVITIES_PER_YEAR - career.actionsThisYear);
+  const activities = actionsLeft ? `<div class="activity-options">${ACTIVITIES.map((activity) => `
+    <button class="decision-button activity-button" type="button" data-activity="${activity.id}">
+      <span><strong>${escapeHtml(activity.title)}</strong><small>${escapeHtml(activity.detail)}</small>${renderEffectPreview(activity.effects)}</span><span class="decision-arrow" aria-hidden="true">→</span>
+    </button>`).join("")}</div>` : `<p class="activity-full">Your planned activities are complete. Wrap up the year to unlock the next set.</p>`;
+  const advanceButton = career.actionsThisYear
+    ? `<button id="advance-year" class="secondary-button" type="button">${career.actionsThisYear >= ACTIVITIES_PER_YEAR ? "Wrap up the year and see what happens" : "Wrap up the year early"} →</button>`
+    : "";
+  return `
+    <div class="sim-console"><span><i aria-hidden="true"></i> FIELD NOTES / PERSONNEL DESK</span><span>CAREER RECORD ${escapeHtml(career.id.slice(-6))}</span></div>
+    <div class="career-layout">
+      <div class="career-main">
+        <div class="career-header">
+          <div><p class="eyebrow">${escapeHtml(career.branch)} / Year ${career.year + 1}</p><h1>Career dashboard</h1></div>
+          <span class="status-pill">Activity period</span>
+        </div>
+        <section class="event-card activity-hub">
+          <p class="eyebrow">Your time / Your choice</p>
+          <h2>What would you like to do?</h2>
+          <p>Choose a monthly routine in any order, check in with people, and decide when you are ready to move on. Each choice covers a month; wrapping early fast-forwards the rest of the year.</p>
+          <div class="activity-progress"><span>Monthly routines this year</span><strong>${career.actionsThisYear} / ${ACTIVITIES_PER_YEAR}</strong></div>
+          <div class="meter" role="progressbar" aria-label="Monthly routines completed this year" aria-valuenow="${career.actionsThisYear}" aria-valuemin="0" aria-valuemax="${ACTIVITIES_PER_YEAR}"><span style="width:${career.actionsThisYear / ACTIVITIES_PER_YEAR * 100}%"></span></div>
+          ${activities}
+          ${advanceButton}
+        </section>
+        <section class="info-card timeline-card">
+          <h3>Recent history</h3>
+          ${renderTimeline(career.history.slice(-5).reverse(), career.year)}
+        </section>
+      </div>
+      ${renderCareerSidebar(career, canRetire, false)}
+    </div>`;
+}
+
+function renderCareerSidebar(career, canRetire, deployed) {
+  return `<aside class="side-column">
+    <section class="info-card">
+      <h3>Service profile</h3>
+      <div class="rank-name">${escapeHtml(rankName(career))}</div>
+      <div class="assignment-name">${escapeHtml(career.assignment)}<br>${escapeHtml(career.branch)}</div>
+      <div class="aside-rule"></div>
+      <div class="career-facts">
+        <div class="fact"><strong>${career.year}</strong><span>Years served</span></div>
+        <div class="fact"><strong>${career.deployments}</strong><span>Deployments</span></div>
+      </div>
+      <div class="time-in-grade"><span>Time in grade</span><strong>${career.timeInGradeYears} years</strong></div>
+    </section>
+    ${renderPromotionProgress(career)}
+    <section class="info-card">
+      <h3>Personal record</h3>
+      ${renderStat("Readiness", career.stats.readiness)}
+      ${renderStat("Leadership", career.stats.leadership)}
+      ${renderStat("Conduct", career.stats.conduct)}
+      ${renderStat("Team bonds", career.stats.bonds)}
+      ${renderStat("Wellbeing", career.stats.wellness)}
+    </section>
+    ${renderDevelopment(career)}
+    ${renderRelationships(career)}
+    <section class="info-card medal-card">
+      <h3>Decorations</h3>
+      ${career.medals.length ? `<div class="medal-list">${career.medals.map((medal) => `<div class="medal-item"><span class="medal-icon">✦</span><span>${escapeHtml(medal)}</span></div>`).join("")}</div>` : `<p class="empty-medals">No decorations recorded yet. They are earned through service.</p>`}
+    </section>
+    ${canRetire && !deployed ? `<section class="info-card"><h3>Next chapter</h3><p class="small-copy">You have completed 20 years of service and are eligible to retire.</p><button id="retire-career" class="retire-button" type="button">Retire and save this story</button></section>` : ""}
+  </aside>`;
+}
+
+function renderPromotionProgress(career) {
+  const atTopRank = career.rankIndex >= BRANCHES[career.branch].ranks.length - 1;
+  const eligible = !atTopRank
+    && career.timeInGradeYears >= PROMOTION_TIME_REQUIREMENT
+    && (career.developmentLevel || 0) >= PROMOTION_DEVELOPMENT_REQUIREMENT
+    && career.merit >= PROMOTION_MERIT_REQUIREMENT;
+  const requirements = [
+    { label: "Time in grade", value: career.timeInGradeYears, required: PROMOTION_TIME_REQUIREMENT, unit: "years" },
+    { label: "Development level", value: career.developmentLevel || 0, required: PROMOTION_DEVELOPMENT_REQUIREMENT, unit: "" },
+    { label: "Service merit", value: career.merit, required: PROMOTION_MERIT_REQUIREMENT, unit: "" },
+  ];
+  const progress = requirements.map(({ label, value, required, unit }) => {
+    const percent = Math.min(100, Math.round((value / required) * 100));
+    return `<div class="promotion-requirement">
+      <div><span>${label}</span><strong>${Math.min(value, required)} / ${required}${unit ? ` ${unit}` : ""}</strong></div>
+      <div class="meter" role="progressbar" aria-label="${label}" aria-valuenow="${percent}" aria-valuemin="0" aria-valuemax="100"><span style="width:${percent}%"></span></div>
+    </div>`;
+  }).join("");
+  const message = atTopRank
+    ? "You have reached the highest rank in this simulator."
+    : eligible
+      ? `You are eligible to request review for ${escapeHtml(BRANCHES[career.branch].ranks[career.rankIndex + 1])}.`
+      : "Build time in grade, professional development, and merit through your service.";
+  const disabled = !eligible || career.status !== "active" || career.phase !== "activities";
+  return `<section class="info-card promotion-card">
+    <h3>Promotion progress</h3>
+    ${progress}
+    <p class="small-copy">${message}</p>
+    ${atTopRank ? "" : `<button id="request-promotion" class="promotion-button" type="button" ${disabled ? "disabled" : ""}>Request promotion review</button>`}
+  </section>`;
+}
+
+function renderRelationships(career) {
+  const people = career.relationships.map((person) => {
+    const value = Math.max(0, Math.min(100, Math.round(person.value)));
+    const sentiment = value >= 60 ? "positive" : value < 40 ? "negative" : "neutral";
+    const sentimentLabel = sentiment === "positive" ? "Likes you" : sentiment === "negative" ? "Dislikes you" : "Neutral";
+    const disabled = career.status !== "active" || career.phase !== "activities"
+      || career.actionsThisYear >= ACTIVITIES_PER_YEAR || value >= 100;
+    return `<article class="relationship-person">
+      <div class="relationship-heading"><strong>${escapeHtml(person.name)}</strong><span>${escapeHtml(person.role)}</span></div>
+      <div class="relationship-status ${sentiment}">${sentimentLabel}<span>${value} / 100</span></div>
+      <div class="relationship-meter" role="progressbar" aria-label="${escapeHtml(person.name)} rapport" aria-valuenow="${value}" aria-valuemin="0" aria-valuemax="100"><span class="${sentiment}" style="width:${value}%"></span></div>
+      <button class="relationship-action" type="button" data-contact-action="${escapeHtml(person.id)}" ${disabled ? "disabled" : ""}>${value >= 100 ? "Rapport at maximum" : "Check in (+6 rapport)"}</button>
+    </article>`;
+  }).join("");
+  return `<section class="info-card relationships-card"><h3>Your people</h3><p class="relationship-intro">Relationships grow through everyday effort.</p><div class="relationship-list">${people}</div></section>`;
+}
+
+function renderEffectPreview(effects = {}) {
+  const labels = {
+    readiness: "Readiness",
+    leadership: "Leadership",
+    conduct: "Conduct",
+    bonds: "Team bonds",
+    wellness: "Wellbeing",
+    merit: "Merit",
+    deployment: "Deployment",
+  };
+  const gains = Object.entries(effects)
+    .filter(([key, value]) => key in labels && value > 0)
+    .map(([key, value]) => key === "deployment" ? labels[key] : `${labels[key]} +${value}`);
+  return gains.length ? `<small class="effect-preview">Growth: ${escapeHtml(gains.join(" · "))}</small>` : "";
 }
 
 function renderStat(label, value) {
@@ -379,45 +698,132 @@ function renderStat(label, value) {
   return `<div class="stat-row"><span>${label}</span><span>${score}</span></div><div class="meter" aria-label="${label}: ${score} out of 100"><span style="width:${score}%"></span></div>`;
 }
 
+function renderDevelopment(career) {
+  const xp = career.developmentXp || 0;
+  const level = career.developmentLevel || 0;
+  return `<section class="info-card development-card">
+    <h3>Professional development</h3>
+    <div class="development-level">Level ${level + 1}<span>${xp} / 100 progress</span></div>
+    <div class="meter" role="progressbar" aria-label="Progress to next attribute improvement" aria-valuenow="${xp}" aria-valuemin="0" aria-valuemax="100"><span style="width:${xp}%"></span></div>
+    <p class="small-copy">Activities and story decisions build experience. Milestones improve an attribute shaped by your choices.</p>
+  </section>`;
+}
+
 function renderTimeline(items, currentYear) {
   if (!items.length) return `<p class="empty-medals">Your story is just beginning.</p>`;
   return `<div class="timeline">${items.map((item) => `<div class="timeline-item"><div class="timeline-year">${item.year === 0 ? "Enlistment" : `Year ${item.year}${item.year > currentYear ? " / Career milestone" : ""}`}</div><div class="timeline-title">${escapeHtml(item.title)} — ${escapeHtml(item.text)}</div></div>`).join("")}</div>`;
 }
 
-function chooseOption(index) {
-  const career = state.active;
-  if (!career || career.lastOutcome) return;
-  const event = currentEvent(career);
-  const option = event.options[index];
-  if (!option) return;
-  const serviceYear = career.year + (career.status === "training" ? 0 : 1);
-
-  Object.entries(option.effects || {}).forEach(([key, value]) => {
+function applyCareerEffects(career, effects = {}) {
+  Object.entries(effects).forEach(([key, value]) => {
     if (key === "deployment") return;
     if (key in career.stats) career.stats[key] = Math.max(0, Math.min(100, career.stats[key] + value));
     else if (key === "merit") career.merit += value;
   });
-  career.lastOutcome = option.result;
+}
+
+function awardDevelopment(career, points, preferredStat) {
+  career.developmentXp = (career.developmentXp || 0) + points;
+  career.developmentLevel = career.developmentLevel || 0;
+  let improvedAttributes = [];
+  while (career.developmentXp >= 100) {
+    career.developmentXp -= 100;
+    career.developmentLevel += 1;
+    const focus = preferredStat || "conduct";
+    career.stats[focus] = Math.min(100, career.stats[focus] + 2);
+    improvedAttributes.push(focus === "bonds" ? "team bonds" : focus === "wellness" ? "wellbeing" : focus);
+  }
+  return improvedAttributes.length ? `Development milestone: ${improvedAttributes.join(", ")} improved.` : "";
+}
+
+function chooseActivity(activityId) {
+  const career = state.active;
+  const activity = ACTIVITIES.find((item) => item.id === activityId);
+  if (!career || career.status !== "active" || career.phase !== "activities"
+    || career.actionsThisYear >= ACTIVITIES_PER_YEAR || !activity) return;
+  const primaryGain = Object.entries(activity.effects)
+    .filter(([key, value]) => key in career.stats && value > 0)
+    .sort((left, right) => right[1] - left[1])[0]?.[0];
+  applyCareerEffects(career, activity.effects);
+  const milestone = awardDevelopment(career, 10, primaryGain);
+  const outcome = [activity.result, milestone].filter(Boolean).join(" ");
+  career.actionsThisYear += 1;
+  career.history.push({ year: career.year, title: activity.title, text: outcome });
+  saveState();
+  showNotice(outcome);
+  render();
+}
+
+function connectWithPerson(personId) {
+  const career = state.active;
+  const person = career?.relationships.find((contact) => contact.id === personId);
+  if (!career || career.status !== "active" || career.phase !== "activities"
+    || career.actionsThisYear >= ACTIVITIES_PER_YEAR || !person || person.value >= 100) return;
+  person.value = Math.min(100, person.value + 6);
+  applyCareerEffects(career, { bonds: 2 });
+  const milestone = awardDevelopment(career, 10, "bonds");
+  const outcome = `You check in with ${person.name}. Your rapport improves. ${milestone}`.trim();
+  career.actionsThisYear += 1;
+  career.history.push({ year: career.year, title: `Checked in with ${person.name}`, text: outcome });
+  saveState();
+  showNotice(outcome);
+  render();
+}
+
+function advanceYear() {
+  const career = state.active;
+  if (!career || career.status !== "active" || career.phase !== "activities" || !career.actionsThisYear) return;
+  career.year += 1;
+  career.timeInGradeYears += 1;
+  career.actionsThisYear = 0;
+  career.phase = "event";
+  career.legacyNextYear = false;
+  career.currentEvent = null;
+  career.history.push({ year: career.year, title: `Year ${career.year} begins`, text: "A new year of service begins, bringing fresh opportunities and challenges." });
+  if (career.year % 5 === 0) career.stats.wellness = Math.min(100, career.stats.wellness + 3);
+  saveState();
+  render();
+}
+
+function requestPromotion() {
+  const career = state.active;
+  if (!career || career.status !== "active" || career.phase !== "activities"
+    || career.rankIndex >= BRANCHES[career.branch].ranks.length - 1
+    || career.timeInGradeYears < PROMOTION_TIME_REQUIREMENT
+    || (career.developmentLevel || 0) < PROMOTION_DEVELOPMENT_REQUIREMENT
+    || career.merit < PROMOTION_MERIT_REQUIREMENT) return;
+  career.rankIndex += 1;
+  career.timeInGradeYears = 0;
+  career.merit -= PROMOTION_MERIT_REQUIREMENT;
+  const title = `Promoted to ${rankName(career)}`;
+  const text = `Completed the simulator's time-in-grade, development, and merit requirements for advancement.`;
+  career.history.push({ year: career.year, title, text });
+  saveState();
+  showNotice(title);
+  render();
+}
+
+function chooseOption(index) {
+  const career = state.active;
+  if (!career || career.lastOutcome) return;
+  if (career.status === "active" && career.phase !== "event") return;
+  const event = currentEvent(career);
+  const option = event.options[index];
+  if (!option) return;
+  const serviceYear = career.status === "training" ? 0 : career.year + (career.legacyNextYear ? 1 : 0);
+  const attributeGains = Object.entries(option.effects || {})
+    .filter(([key, value]) => key in career.stats && value > 0)
+    .sort((left, right) => right[1] - left[1]);
+
+  applyCareerEffects(career, option.effects);
+  const milestone = awardDevelopment(career, 20, attributeGains[0]?.[0]);
+  const outcome = [option.result, milestone].filter(Boolean).join(" ");
+  career.lastOutcome = outcome;
   if (option.effects?.deployment) {
     career.status = "deployed";
     career.deployments += 1;
-    career.lastOutcome = option.result;
   }
-  if (option.risk && Math.random() < option.risk) {
-    career.year = serviceYear;
-    career.status = "kia";
-    career.lastOutcome = option.riskResult;
-    finishCareer("kia");
-    render();
-    return;
-  }
-  career.history.push({ year: serviceYear, title: event.title, text: option.result });
-  if (career.status !== "deployed") career.lastOutcome = option.result;
-  if (serviceYear > 0 && serviceYear % 3 === 0 && career.rankIndex < 8 && career.merit >= career.rankIndex) {
-    career.rankIndex += 1;
-    career.merit = Math.max(0, career.merit - career.rankIndex);
-    career.history.push({ year: serviceYear, title: "Promotion", text: `Promoted to ${rankName(career)}.` });
-  }
+  career.history.push({ year: serviceYear, title: event.title, text: outcome });
   if (career.stats.conduct >= 78 && !career.medals.includes(BRANCHES[career.branch].achievement)) {
     career.medals.push(BRANCHES[career.branch].achievement);
     career.history.push({ year: serviceYear, title: "Decoration awarded", text: `Received the ${BRANCHES[career.branch].achievement} for commendable service.` });
@@ -425,7 +831,6 @@ function chooseOption(index) {
   if (career.deployments >= 1 && !career.medals.includes("Overseas Service Ribbon")) {
     career.medals.push("Overseas Service Ribbon");
   }
-  if (career.status === "deployed") career.status = "deployed";
   saveState();
   render();
 }
@@ -440,6 +845,7 @@ function continueCareer() {
       career.status = "active";
       const completion = `Completed initial training and received an assignment as a ${career.assignment}.`;
       career.history.push({ year: 0, title: "Training completed", text: completion });
+      career.phase = "activities";
       showNotice(`Training complete. Your assigned specialty is ${career.assignment}.`);
     }
   } else {
@@ -447,15 +853,21 @@ function continueCareer() {
       career.status = "active";
       career.lastOutcome = "";
       career.year += 1;
+      career.timeInGradeYears += 1;
       career.history.push({ year: career.year, title: "Deployment completed", text: "Returned from an overseas assignment and rejoined the unit." });
-    } else {
-      career.year += 1;
-      career.lastOutcome = "";
+      career.actionsThisYear = 0;
+      career.phase = "activities";
+      career.legacyNextYear = false;
+    } else if (career.phase === "event") {
+      if (career.legacyNextYear) {
+        career.year += 1;
+        career.timeInGradeYears += 1;
+      }
+      career.legacyNextYear = false;
+      career.phase = "activities";
     }
-    career.currentEvent = Math.floor(Math.random() * CAREER_EVENTS.length);
-    if (career.year % 5 === 0 && career.year > 0) {
-      career.stats.wellness = Math.min(100, career.stats.wellness + 3);
-    }
+    career.currentEvent = null;
+    career.lastOutcome = "";
   }
   saveState();
   render();

@@ -191,6 +191,20 @@ h3 { font-size: 16px; }
 .aside-list { display: grid; gap: 13px; color: #c1c5bb; font-size: 12px; }
 .aside-list span::before { content: "—"; margin-right: 9px; color: var(--olive); }
 
+.sim-console {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 20px;
+  padding: 10px 13px;
+  border: 1px solid var(--line);
+  background: #151e1a;
+  color: var(--muted);
+  font: 9px var(--mono);
+  letter-spacing: .1em;
+}
+.sim-console span:first-child { color: var(--olive); }
+.sim-console i { display: inline-block; width: 6px; height: 6px; margin-right: 7px; border-radius: 50%; background: var(--olive); }
 .career-layout { display: grid; grid-template-columns: minmax(0, 1fr) 285px; gap: 24px; align-items: start; }
 .career-main { min-width: 0; }
 .career-header { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; margin-bottom: 24px; }
@@ -212,10 +226,13 @@ h3 { font-size: 16px; }
 .status-pill.terminal { color: var(--muted); }
 
 .event-card {
+  position: relative;
+  overflow: hidden;
   padding: clamp(22px, 4vw, 36px);
   border: 1px solid var(--line);
   background: linear-gradient(150deg, rgb(32 44 38 / 95%), rgb(25 35 31 / 97%));
 }
+.event-card::before { position: absolute; top: 0; left: 0; width: 100%; height: 2px; background: var(--olive); content: ""; }
 .event-card h2 { margin-bottom: 12px; font-size: clamp(25px, 4vw, 34px); }
 .event-card > p:not(.eyebrow) { max-width: 620px; color: #b7bdb2; font-size: 14px; line-height: 1.8; }
 .event-meta { display: flex; gap: 15px; margin: 21px 0 0; color: var(--faint); font: 9px var(--mono); letter-spacing: .08em; text-transform: uppercase; }
@@ -237,7 +254,14 @@ h3 { font-size: 16px; }
 .decision-button:hover { transform: translateY(-1px); border-color: #78815f; background: #263229; }
 .decision-button strong { display: block; font-size: 13px; font-weight: 600; }
 .decision-button small { display: block; margin-top: 5px; color: var(--muted); font-size: 11px; line-height: 1.5; }
+.decision-button .effect-preview { color: var(--olive); font: 9px var(--mono); letter-spacing: .02em; }
 .decision-arrow { color: var(--olive); font: 18px var(--mono); }
+.activity-options { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px; margin-top: 21px; }
+.activity-button { align-items: flex-start; min-height: 112px; padding: 14px; }
+.activity-progress { display: flex; justify-content: space-between; margin-top: 22px; color: var(--muted); font: 10px var(--mono); text-transform: uppercase; }
+.activity-progress strong { color: var(--olive); }
+.activity-full { margin: 18px 0 0; color: var(--amber); font-size: 12px; line-height: 1.6; }
+.activity-hub > .secondary-button { margin-top: 18px; }
 
 .outcome-card { margin-top: 18px; padding: 20px; border-left: 2px solid var(--olive); background: #202a24; }
 .outcome-card p:last-child { margin-bottom: 0; color: #c0c5ba; font-size: 13px; line-height: 1.7; }
@@ -252,7 +276,40 @@ h3 { font-size: 16px; }
 .stat-row span:last-child { color: var(--muted); font-family: var(--mono); }
 .meter { height: 4px; background: #303b33; }
 .meter span { display: block; height: 100%; background: var(--olive); }
+.development-card .meter { height: 5px; margin-top: 12px; }
+.development-level { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; color: var(--ink); font: 17px var(--serif); }
+.development-level span { color: var(--muted); font: 9px var(--mono); }
+.development-card .small-copy { margin: 12px 0 0; font-size: 10px; }
+.relationships-card { min-width: 0; }
+.relationship-intro { margin: -7px 0 16px; color: var(--muted); font-size: 10px; line-height: 1.5; }
+.relationship-list { display: grid; gap: 16px; }
+.relationship-person { padding-top: 13px; border-top: 1px solid var(--line); }
+.relationship-person:first-child { padding-top: 0; border-top: 0; }
+.relationship-heading, .relationship-status { display: flex; justify-content: space-between; gap: 8px; align-items: baseline; }
+.relationship-heading strong { color: var(--ink); font-size: 12px; }
+.relationship-heading span, .relationship-status span { color: var(--muted); font: 9px var(--mono); }
+.relationship-status { margin-top: 8px; font-size: 10px; }
+.relationship-status.positive { color: var(--olive); }
+.relationship-status.neutral { color: var(--muted); }
+.relationship-status.negative { color: var(--red); }
+.relationship-meter { height: 5px; margin-top: 7px; background: #303b33; }
+.relationship-meter span { display: block; height: 100%; background: var(--olive); transition: width .2s ease; }
+.relationship-meter span.neutral { background: #879078; }
+.relationship-meter span.negative { background: var(--red); }
+.relationship-action { margin-top: 9px; padding: 0; border: 0; background: transparent; color: var(--olive); cursor: pointer; font-size: 10px; }
+.relationship-action:hover:not(:disabled) { color: var(--ink); }
+.relationship-action:disabled { color: var(--faint); cursor: not-allowed; }
 .career-facts { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.time-in-grade { display: flex; justify-content: space-between; margin-top: 15px; padding-top: 13px; border-top: 1px solid var(--line); color: var(--muted); font-size: 10px; }
+.time-in-grade strong { color: var(--olive); font: 10px var(--mono); }
+.promotion-requirement { margin-bottom: 13px; }
+.promotion-requirement > div:first-child { display: flex; justify-content: space-between; gap: 8px; color: #c7cbc1; font-size: 10px; }
+.promotion-requirement strong { color: var(--muted); font: 9px var(--mono); }
+.promotion-requirement .meter { height: 5px; margin-top: 7px; }
+.promotion-card .small-copy { margin: 4px 0 0; font-size: 10px; }
+.promotion-button { width: 100%; margin-top: 13px; padding: 10px; border: 1px solid var(--olive); background: var(--olive-dark); color: var(--ink); cursor: pointer; font-size: 10px; font-weight: 600; }
+.promotion-button:hover:not(:disabled) { background: #414a34; }
+.promotion-button:disabled { border-color: var(--line); color: var(--faint); cursor: not-allowed; }
 .fact strong { display: block; font: 19px var(--serif); }
 .fact span { display: block; margin-top: 4px; color: var(--muted); font: 9px var(--mono); letter-spacing: .08em; text-transform: uppercase; }
 .medal-list { display: grid; gap: 10px; }
@@ -329,8 +386,10 @@ button:focus-visible, a:focus-visible, summary:focus-visible { outline: 2px soli
   .choice-grid { grid-template-columns: repeat(2, 1fr); }
   .choice-grid.gender-grid { grid-template-columns: repeat(3, 1fr); }
   .career-header { flex-direction: column; }
+  .sim-console { font-size: 8px; letter-spacing: .04em; }
   .side-column { grid-template-columns: 1fr; }
   .medal-card, .timeline-card { grid-column: auto; }
   .record-grid { grid-template-columns: 1fr; }
+  .activity-options { grid-template-columns: 1fr; }
   .footer { gap: 10px; flex-direction: column; }
 }
