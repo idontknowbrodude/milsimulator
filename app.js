@@ -576,6 +576,7 @@ function beginCareer() {
     assignment,
     status: "training",
     phase: "training",
+    currentActivity: null,
     trainingStep: 0,
     trainingOrder: shuffle(TRAINING_EVENTS.map((_, index) => index)),
     year: 0,
@@ -912,15 +913,50 @@ function personnelContext(career) {
   if (career.phase === "event" && /course|qualification|professional development/i.test(event?.title || "")) {
     return { label: "Professional development", detail: event.title };
   }
+  const activity = ACTIVITIES.find((item) => item.id === career.currentActivity);
+  if (career.phase === "activities" && activity) {
+    return { label: "Current activity", detail: activity.title };
+  }
   return { label: "Assigned unit", detail: career.assignment };
+}
+
+function personnelOutfit(career) {
+  if (career.status === "training") return "training";
+  if (career.status === "deployed") return "field";
+  if (career.currentActivity === "rest") return "casual";
+  if (career.currentActivity === "formation") return "training";
+  if (career.currentActivity === "practice") return "work";
+  return "service";
 }
 
 function renderPersonnelProfile(career) {
   const context = personnelContext(career);
-  const initials = career.name.split(/\s+/).map((part) => part[0]).join("").slice(0, 2).toUpperCase();
+  const outfit = personnelOutfit(career);
+  const outfitLabels = {
+    training: "training clothes",
+    field: "field gear",
+    work: "work clothes",
+    service: "service uniform",
+    casual: "casual clothes",
+  };
   return `<section class="info-card personnel-profile">
     <h3>Personnel profile</h3>
-    <div class="personnel-identity"><span class="personnel-monogram" aria-hidden="true">${escapeHtml(initials)}</span><div><strong>${escapeHtml(career.name)}</strong><span>${escapeHtml(career.gender || "Service member")}</span></div></div>
+    <div class="personnel-portrait-frame">
+      <svg class="personnel-portrait outfit-${outfit}" viewBox="0 0 100 130" role="img" aria-label="Portrait of ${escapeHtml(career.name)} wearing ${outfitLabels[outfit]}">
+        <rect class="portrait-backdrop" x="1" y="1" width="98" height="128" rx="5"/>
+        <circle class="portrait-halo" cx="50" cy="43" r="31"/>
+        <path class="portrait-uniform" d="M12 129c1-24 13-38 32-41h12c19 3 31 17 32 41z"/>
+        <path class="portrait-collar" d="m37 88 13 13 13-13 9 7-10 34H38L28 95z"/>
+        <path class="portrait-tie" d="m46 98 4 4 4-4 5 31H45z"/>
+        <path class="portrait-vest" d="M28 92 20 99l5 30h18V99zm44 0 8 7-5 30H57V99z"/>
+        <path class="portrait-neck" d="M42 70h16v20c-4 6-12 6-16 0z"/>
+        <path class="portrait-face" d="M50 18c-13 0-20 10-19 25l2 18c1 12 9 20 17 20s16-8 17-20l2-18c1-15-6-25-19-25z"/>
+        <path class="portrait-hair" d="M30 46c-2-19 5-31 20-31 16 0 23 12 20 31l-4-9c-10 1-19-2-25-8-2 6-6 10-11 12z"/>
+        <path class="portrait-features" d="M41 54h3m12 0h3m-9 5-1 6h3m-8 7c3 2 7 2 10 0"/>
+        <path class="portrait-shoulder-mark" d="M25 97h9v4h-9zm41 0h9v4h-9z"/>
+      </svg>
+    </div>
+    <div class="personnel-identity"><strong>${escapeHtml(career.name)}</strong><span>${escapeHtml(career.gender || "Service member")}</span></div>
     <div class="personnel-context"><span>${escapeHtml(context.label)}</span><strong>${escapeHtml(context.detail)}</strong></div>
   </section>`;
 }
@@ -1173,6 +1209,7 @@ function chooseActivity(activityId) {
   const activity = ACTIVITIES.find((item) => item.id === activityId);
   if (!career || career.status !== "active" || career.phase !== "activities"
     || career.actionsThisYear >= ACTIVITIES_PER_YEAR || !activity) return;
+  career.currentActivity = activityId;
   const primaryGain = Object.entries(activity.effects)
     .filter(([key, value]) => key in career.stats && value > 0)
     .sort((left, right) => right[1] - left[1])[0]?.[0];
@@ -1233,6 +1270,7 @@ function advanceYear() {
   career.year += 1;
   career.timeInGradeYears += 1;
   career.actionsThisYear = 0;
+  career.currentActivity = null;
   career.phase = "event";
   career.legacyNextYear = false;
   career.currentEvent = null;
@@ -1328,6 +1366,7 @@ function continueCareer() {
     if (career.status === "deployed") {
       career.status = "active";
       career.lastOutcome = "";
+      career.currentActivity = null;
       career.year += 1;
       career.timeInGradeYears += 1;
       career.history.push({ year: career.year, title: "Deployment completed", text: "Returned from an overseas assignment and rejoined the unit." });
