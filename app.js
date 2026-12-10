@@ -262,7 +262,6 @@ const MONTHLY_ENCOUNTERS = [
   { title: "A small win lifts morale", stat: "wellness", difficulty: 14, success: "You build on the good momentum and help the team enjoy the progress.", setback: "You take the win in stride and keep your focus on what comes next." },
 ];
 
-const ACTIVITIES_PER_YEAR = 12;
 const PROMOTION_TIME_REQUIREMENT = 1;
 const PROMOTION_DEVELOPMENT_REQUIREMENT = 1;
 const PROMOTION_MERIT_REQUIREMENT = 2;
@@ -753,6 +752,13 @@ function generateMediaBriefingEvent(career) {
 
 function generateCareerEvent(career) {
   const recent = career.recentEventIds || [];
+  const activeWar = career.world.war;
+  const activeWarId = activeWar && conflictIdentity(activeWar);
+  if (career.year >= 2 && activeWar
+    && career.deploymentOfferConflict !== activeWarId
+    && career.lastDeploymentConflict !== activeWarId) {
+    return generateConflictDeploymentEvent(career, activeWar);
+  }
   if (Math.random() < 0.3) {
     const event = generatePoliticalEvent(career);
     event.id = `political-${randomInteger(1, 1000000000)}`;
@@ -772,6 +778,24 @@ function generateCareerEvent(career) {
   const selected = pool[Math.floor(Math.random() * pool.length)];
   career.recentEventIds = [...recent, selected.id].slice(-3);
   return { ...selected.event, id: selected.id };
+}
+
+function generateConflictDeploymentEvent(career, war) {
+  career.deploymentOfferConflict = conflictIdentity(war);
+  return {
+    id: `conflict-deployment-${war.startedYear}`,
+    title: "Conflict deployment opportunity",
+    text: `The ${war.name} has prompted your unit to organize an overseas rotation. After ${career.year} years of service, you are eligible to volunteer for a deployment supporting the mission.`,
+    options: [
+      { title: "Volunteer for the conflict rotation", detail: "Accept an overseas assignment supporting the active mission.", effects: { readiness: 7, leadership: 5, merit: 2, deployment: true }, result: "You volunteer and are selected for the conflict rotation. Your team begins preparing for the overseas assignment." },
+      { title: "Ask your supervisor about timing and readiness", detail: "Discuss the assignment and what your team needs before deciding.", effects: { conduct: 6, bonds: 4 }, result: "You discuss the rotation with your supervisor and decide to remain with your unit for now." },
+      { title: "Stay with your current unit", detail: "Continue supporting the service from your current assignment.", effects: { readiness: 4, conduct: 5 }, result: "You remain with your unit and continue supporting its work at home station." },
+    ],
+  };
+}
+
+function conflictIdentity(war) {
+  return `${war.name}:${war.startedYear ?? "unknown"}`;
 }
 
 const DEPLOYMENT_ORDERS = [
@@ -1000,14 +1024,10 @@ function renderActiveCareer(career) {
 
 function renderActivityDashboard(career) {
   const canRetire = career.year >= 20;
-  const actionsLeft = Math.max(0, ACTIVITIES_PER_YEAR - career.actionsThisYear);
-  const activities = actionsLeft ? `<div class="activity-options">${ACTIVITIES.map((activity) => `
+  const activities = `<div class="activity-options">${ACTIVITIES.map((activity) => `
     <button class="decision-button activity-button" type="button" data-activity="${activity.id}">
       <span><strong>${escapeHtml(activity.title)}</strong><small>${escapeHtml(activity.detail)}</small>${renderEffectPreview(activity.effects)}</span><span class="decision-arrow" aria-hidden="true">→</span>
-    </button>`).join("")}</div>` : `<p class="activity-full">Your planned activities are complete. Wrap up the year to unlock the next set.</p>`;
-  const advanceButton = career.actionsThisYear
-    ? `<button id="advance-year" class="secondary-button" type="button">${career.actionsThisYear >= ACTIVITIES_PER_YEAR ? "Wrap up the year and see what happens" : "Wrap up the year early"} →</button>`
-    : "";
+    </button>`).join("")}</div>`;
   return `
     <div class="sim-console"><span><i aria-hidden="true"></i> FIELD NOTES / PERSONNEL DESK</span><span>CAREER RECORD ${escapeHtml(career.id.slice(-6))}</span></div>
     <div class="career-layout">
@@ -1019,11 +1039,10 @@ function renderActivityDashboard(career) {
         <section class="event-card activity-hub">
           <p class="eyebrow">Your time / Your choice</p>
           <h2>What would you like to do?</h2>
-          <p>Choose a monthly routine in any order, talk with people, and decide when you are ready to move on. Each month brings a random encounter and attribute check; wrapping early fast-forwards the rest of the year.</p>
-          <div class="activity-progress"><span>Monthly routines this year</span><strong>${career.actionsThisYear} / ${ACTIVITIES_PER_YEAR}</strong></div>
-          <div class="meter" role="progressbar" aria-label="Monthly routines completed this year" aria-valuenow="${career.actionsThisYear}" aria-valuemin="0" aria-valuemax="${ACTIVITIES_PER_YEAR}"><span style="width:${career.actionsThisYear / ACTIVITIES_PER_YEAR * 100}%"></span></div>
+          <p>Choose activities in any order and make as many decisions as you like before moving on. Each activity can bring a new encounter; advance the year whenever you are ready.</p>
+          <div class="activity-progress"><span>Decisions this year</span><strong>${career.actionsThisYear}</strong></div>
           ${activities}
-          ${advanceButton}
+          <button id="advance-year" class="secondary-button" type="button">Advance to the next year and see what happens →</button>
         </section>
         <section class="info-card timeline-card">
           <h3>Recent history</h3>
@@ -1114,11 +1133,11 @@ function renderRelationships(career) {
     const sentiment = value >= 60 ? "positive" : value < 40 ? "negative" : "neutral";
     const sentimentLabel = sentiment === "positive" ? "Likes you" : sentiment === "negative" ? "Dislikes you" : "Neutral";
     const disabled = career.status !== "active" || career.phase !== "activities"
-      || career.actionsThisYear >= ACTIVITIES_PER_YEAR || value >= 100
+      || value >= 100
       || person.lastTalkedYear === career.year;
     const conversation = selectedConversationContactId === person.id
       ? `<div class="conversation-panel">
-          <p>Choose what to say. A conversation uses one monthly routine.</p>
+          <p>Choose what to say. Each person is available for one conversation per service year.</p>
           <div class="conversation-options">${CONVERSATION_OPTIONS.map((option, index) => `
             <button class="conversation-choice" type="button" data-person-id="${escapeHtml(person.id)}" data-conversation-option="${index}">
               <strong>${escapeHtml(option.title)}</strong><small>${escapeHtml(option.detail)}</small>${renderEffectPreview(option.effects)}
@@ -1139,7 +1158,7 @@ function renderRelationships(career) {
       ${conversation}
     </article>`;
   }).join("");
-  return `<section class="info-card relationships-card"><h3>Your people</h3><p class="relationship-intro">Talk with each person once per service year. A conversation uses one monthly routine. Speak with someone at 70+ rapport each year to earn +1 merit when you wrap up.</p><div class="relationship-list">${people}</div></section>`;
+  return `<section class="info-card relationships-card"><h3>Your people</h3><p class="relationship-intro">Talk with each person once per service year. Speak with someone at 70+ rapport each year to earn +1 merit when you wrap up.</p><div class="relationship-list">${people}</div></section>`;
 }
 
 function renderEffectPreview(effects = {}) {
@@ -1208,7 +1227,7 @@ function chooseActivity(activityId) {
   const career = state.active;
   const activity = ACTIVITIES.find((item) => item.id === activityId);
   if (!career || career.status !== "active" || career.phase !== "activities"
-    || career.actionsThisYear >= ACTIVITIES_PER_YEAR || !activity) return;
+    || !activity) return;
   career.currentActivity = activityId;
   const primaryGain = Object.entries(activity.effects)
     .filter(([key, value]) => key in career.stats && value > 0)
@@ -1237,7 +1256,7 @@ function openConversation(personId) {
   const career = state.active;
   const person = career?.relationships.find((contact) => contact.id === personId);
   if (!career || career.status !== "active" || career.phase !== "activities"
-    || career.actionsThisYear >= ACTIVITIES_PER_YEAR || !person || person.value >= 100
+    || !person || person.value >= 100
     || person.lastTalkedYear === career.year) return;
   selectedConversationContactId = personId;
   render();
@@ -1248,7 +1267,7 @@ function chooseConversation(personId, optionIndex) {
   const person = career?.relationships.find((contact) => contact.id === personId);
   const option = CONVERSATION_OPTIONS[optionIndex];
   if (!career || career.status !== "active" || career.phase !== "activities"
-    || career.actionsThisYear >= ACTIVITIES_PER_YEAR || !person || person.value >= 100
+    || !person || person.value >= 100
     || person.lastTalkedYear === career.year || !option) return;
   person.value = Math.min(100, person.value + 6);
   person.lastTalkedYear = career.year;
@@ -1265,7 +1284,8 @@ function chooseConversation(personId, optionIndex) {
 
 function advanceYear() {
   const career = state.active;
-  if (!career || career.status !== "active" || career.phase !== "activities" || !career.actionsThisYear) return;
+  if (!career || career.status !== "active" || career.phase !== "activities") return;
+  const activeWar = career.world.war;
   const earnedRecommendation = career.relationships.some((person) => person.value >= 70 && person.lastTalkedYear === career.year);
   career.year += 1;
   career.timeInGradeYears += 1;
@@ -1282,6 +1302,11 @@ function advanceYear() {
     showNotice("Trusted colleague recommendation earned: +1 merit.");
   }
   advanceWorldState(career);
+  if (activeWar && career.year >= 2
+    && career.deploymentOfferConflict !== conflictIdentity(activeWar)
+    && career.lastDeploymentConflict !== conflictIdentity(activeWar)) {
+    career.currentEvent = generateConflictDeploymentEvent(career, activeWar);
+  }
   if (career.year % 5 === 0) career.stats.wellness = Math.min(100, career.stats.wellness + 3);
   saveState();
   render();
@@ -1334,6 +1359,9 @@ function chooseOption(index) {
   const outcome = [option.result, milestone].filter(Boolean).join(" ");
   career.lastOutcome = outcome;
   if (option.effects?.deployment) {
+    career.lastDeploymentConflict = career.world.war
+      ? conflictIdentity(career.world.war)
+      : career.deploymentOfferConflict;
     career.status = "deployed";
     career.deployments += 1;
   }

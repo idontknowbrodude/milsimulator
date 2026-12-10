@@ -260,7 +260,6 @@ h3 { font-size: 16px; }
 .activity-button { align-items: flex-start; min-height: 112px; padding: 14px; }
 .activity-progress { display: flex; justify-content: space-between; margin-top: 22px; color: var(--muted); font: 10px var(--mono); text-transform: uppercase; }
 .activity-progress strong { color: var(--olive); }
-.activity-full { margin: 18px 0 0; color: var(--amber); font-size: 12px; line-height: 1.6; }
 .activity-hub > .secondary-button { margin-top: 18px; }
 
 .outcome-card { margin-top: 18px; padding: 20px; border-left: 2px solid var(--olive); background: #202a24; }
