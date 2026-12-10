@@ -249,6 +249,19 @@ const ACTIVITIES = [
   },
 ];
 
+const MONTHLY_ENCOUNTERS = [
+  { title: "A last-minute schedule change", stat: "leadership", difficulty: 15, success: "You reorganize the plan and help everyone stay on track.", setback: "The change takes longer than expected, but you keep your part of the work moving." },
+  { title: "A teammate needs backup", stat: "bonds", difficulty: 14, success: "You coordinate support and make the workload easier for the whole team.", setback: "You offer what help you can while keeping your own commitments realistic." },
+  { title: "A detail that does not add up", stat: "conduct", difficulty: 16, success: "You catch the issue early and help the team correct it.", setback: "You flag the uncertainty so it can be checked before it causes trouble." },
+  { title: "A new skill to learn", stat: "readiness", difficulty: 15, success: "You pick up the new process quickly and earn a chance to use it again.", setback: "The new process takes practice, so you ask for feedback and keep working at it." },
+  { title: "A demanding week", stat: "wellness", difficulty: 15, success: "You pace yourself, make room to recover, and finish the week in good shape.", setback: "The week is draining, but you notice the strain and make a plan to reset." },
+  { title: "A handoff with missing details", stat: "readiness", difficulty: 14, success: "You ask the right questions and leave the next person a clear handoff.", setback: "You identify what is still unclear and make sure it gets followed up." },
+  { title: "An unexpected chance to lead", stat: "leadership", difficulty: 17, success: "You step up, bring people together, and deliver a strong result.", setback: "You take on a manageable piece and learn what you would do differently next time." },
+  { title: "A disagreement in the team", stat: "bonds", difficulty: 16, success: "You help the group hear each other and agree on a way forward.", setback: "You keep the conversation respectful and give the team time to work it out." },
+  { title: "Recognition for steady work", stat: "conduct", difficulty: 15, success: "Your consistency earns notice and a little more trust from the team.", setback: "The recognition is modest, but you get useful feedback for next time." },
+  { title: "A small win lifts morale", stat: "wellness", difficulty: 14, success: "You build on the good momentum and help the team enjoy the progress.", setback: "You take the win in stride and keep your focus on what comes next." },
+];
+
 const ACTIVITIES_PER_YEAR = 12;
 const PROMOTION_TIME_REQUIREMENT = 2;
 const PROMOTION_DEVELOPMENT_REQUIREMENT = 1;
@@ -451,6 +464,10 @@ function normalizeCareer(career) {
   }
   if (!Number.isInteger(career.timeInGradeYears)) {
     career.timeInGradeYears = 0;
+    changed = true;
+  }
+  if (career.status === "deployed" && !career.deployment) {
+    career.deployment = createDeploymentState();
     changed = true;
   }
   if (!Array.isArray(career.relationships)) {
@@ -726,16 +743,124 @@ function generateCareerEvent(career) {
   return { ...selected.event, id: selected.id };
 }
 
-function deploymentEvent() {
-  return {
-    title: "A demanding tour",
-    text: "The assignment is underway. The work is tiring, and the people around you are relying on one another to get through it.",
+const DEPLOYMENT_ORDERS = [
+  {
+    id: "relief-supplies",
+    title: "Relief supply coordination",
+    directive: "Coordinate the staging and delivery of essential supplies with local relief staff.",
     options: [
-      { title: "Look after your team", detail: "Check in with the people around you and ask for help when you need it.", effects: { bonds: 11, wellness: 5, merit: 2 }, result: "You make time to check on your teammates. The tour is hard, but the team comes through it together." },
-      { title: "Stay steady and follow the plan", detail: "Keep routines clear and communicate carefully.", effects: { conduct: 9, readiness: 7, merit: 1 }, result: "You stay focused, follow established guidance, and help your team maintain a steady routine." },
-      { title: "Speak up about a concern", detail: "Raise a concern through the appropriate channels.", effects: { leadership: 7, conduct: 9 }, result: "Your concern is heard and addressed. Speaking up helps the team make a safer, clearer plan." },
+      { title: "Verify the manifest with relief partners", detail: "Confirm priorities and delivery details before the team moves.", effects: { conduct: 6, readiness: 3, wellness: 2 }, deploymentImpact: { trust: 8, readiness: 8, fatigue: -5 }, result: "The partners confirm the priorities. Your team departs with a clear, shared plan." },
+      { title: "Coordinate staging with local staff", detail: "Share the workload and keep local coordinators involved.", effects: { bonds: 7, leadership: 3 }, deploymentImpact: { trust: 12, readiness: 2, fatigue: 2 }, partnerFocus: true, result: "Local staff help organize the handoff, and the supplies reach the right teams." },
+      { title: "Move once the essential details are confirmed", detail: "Keep the schedule moving while tracking any unresolved questions.", effects: { readiness: 8, leadership: 2 }, deploymentImpact: { trust: -3, readiness: 8, fatigue: 8 }, result: "The team moves quickly and completes the delivery, though follow-up is needed on a few details." },
     ],
+  },
+  {
+    id: "essential-services",
+    title: "Essential services support",
+    directive: "Support local teams restoring access to essential community services.",
+    options: [
+      { title: "Agree on priorities with local coordinators", detail: "Work from the needs identified by qualified local staff.", effects: { conduct: 6, readiness: 5 }, deploymentImpact: { trust: 8, readiness: 7, fatigue: -2 }, partnerFocus: true, result: "Local coordinators set the priorities, and your team provides support where it is most useful." },
+      { title: "Set predictable support windows", detail: "Give community teams a reliable schedule and time to recover.", effects: { bonds: 5, wellness: 3 }, deploymentImpact: { trust: 8, readiness: 2, fatigue: -5 }, recoveryFocus: true, result: "A steady schedule makes it easier for local staff to coordinate the work." },
+      { title: "Review progress and adjust the plan", detail: "Check what has changed before assigning the next task.", effects: { leadership: 5, conduct: 4 }, deploymentImpact: { trust: 3, readiness: 7, fatigue: 2 }, result: "The team adjusts its support to match the latest verified information." },
+    ],
+  },
+  {
+    id: "community-clinic",
+    title: "Community clinic support",
+    directive: "Assist clinic staff with logistics and non-clinical support during a busy period.",
+    options: [
+      { title: "Coordinate supplies with clinic staff", detail: "Let qualified staff set needs while your team handles the handoff.", effects: { bonds: 6, conduct: 4 }, deploymentImpact: { trust: 9, readiness: 5, fatigue: 2 }, partnerFocus: true, result: "Clinic staff identify the immediate needs, and your team organizes a clear supply handoff." },
+      { title: "Check inventory and accessibility needs", detail: "Confirm what is available and what visitors need to reach services.", effects: { conduct: 7, readiness: 3 }, deploymentImpact: { trust: 5, readiness: 5, fatigue: 0 }, result: "The inventory and access needs are documented for the clinic team to review." },
+      { title: "Take on a practical bottleneck", detail: "Ask the clinic lead where your team can safely free up time.", effects: { leadership: 6, readiness: 4 }, deploymentImpact: { trust: 3, readiness: 7, fatigue: 5 }, result: "Your team takes on a support task chosen by the clinic lead, easing the pressure on staff." },
+    ],
+  },
+  {
+    id: "civilian-transit",
+    title: "Community transit coordination",
+    directive: "Help local partners coordinate safe, orderly transport to available services.",
+    options: [
+      { title: "Confirm passenger and accessibility needs", detail: "Reconcile the latest lists with local coordinators before departure.", effects: { conduct: 7, bonds: 3 }, deploymentImpact: { trust: 9, readiness: 5, fatigue: 2 }, partnerFocus: true, result: "The updated lists help local partners organize transport around people's needs." },
+      { title: "Keep the schedule open for updates", detail: "Give local staff time to confirm changes before the next departure.", effects: { bonds: 5, wellness: 2 }, deploymentImpact: { trust: 7, readiness: 2, fatigue: -4 }, recoveryFocus: true, result: "The extra coordination time prevents confusion and keeps the team on a sustainable pace." },
+      { title: "Use the available staging capacity", detail: "Move the confirmed group while keeping a channel open for changes.", effects: { leadership: 5, readiness: 5 }, deploymentImpact: { trust: -4, readiness: 8, fatigue: 8 }, result: "The confirmed group moves on schedule, with local partners following up on later changes." },
+    ],
+  },
+  {
+    id: "public-facilities",
+    title: "Public facility assessment support",
+    directive: "Assist qualified local staff as they assess damage and prioritize service restoration.",
+    options: [
+      { title: "Join a coordinated assessment", detail: "Support the qualified team and share findings through its process.", effects: { conduct: 6, leadership: 3 }, deploymentImpact: { trust: 10, readiness: 5, fatigue: 2 }, partnerFocus: true, result: "The joint team records its findings and agrees on which services need attention first." },
+      { title: "Document outstanding questions", detail: "Make uncertainties visible for qualified reviewers to resolve.", effects: { conduct: 7, readiness: 4 }, deploymentImpact: { trust: 5, readiness: 5, fatigue: -3 }, result: "The open questions are documented and passed to the qualified reviewers." },
+      { title: "Support a temporary service point", detail: "Help local staff keep basic services accessible during the assessment.", effects: { bonds: 5, leadership: 3 }, deploymentImpact: { trust: 5, readiness: 6, fatigue: 4 }, result: "Your team helps keep a temporary service point organized while assessment continues." },
+    ],
+  },
+];
+
+function createDeploymentState() {
+  return {
+    step: 0,
+    orderIds: shuffle(DEPLOYMENT_ORDERS.map((order) => order.id)).slice(0, 3),
+    location: randomItem(WORLD_REGIONS),
+    trust: 50,
+    readiness: 50,
+    fatigue: 25,
   };
+}
+
+function deploymentEvent(career) {
+  const operation = career.deployment;
+  const order = DEPLOYMENT_ORDERS.find((item) => item.id === operation.orderIds[operation.step]) || DEPLOYMENT_ORDERS[0];
+  let context = "This is the first order in the assignment. Confirm priorities and keep your team informed.";
+  if (operation.step > 0 && operation.fatigue >= 60) {
+    context = "Your team is showing signs of fatigue after earlier orders. Protecting a sustainable pace may matter as much as speed.";
+  } else if (operation.step > 0 && operation.trust >= 65) {
+    context = "Your earlier coordination has built local trust. Partners are sharing updates sooner and are ready to work with your team.";
+  } else if (operation.step > 0 && operation.trust <= 35) {
+    context = "Coordination is still cautious after earlier decisions. Local partners need clear communication before committing resources.";
+  } else if (operation.step > 0) {
+    context = "The previous order is complete. Your team and local partners are adjusting to the results as this new task begins.";
+  }
+  const options = order.options.map((option) => {
+    const adjusted = { ...option, effects: { ...option.effects }, deploymentImpact: { ...option.deploymentImpact } };
+    if (option.partnerFocus && operation.trust >= 65) {
+      adjusted.detail += " The trust you have built gives this approach a head start.";
+      adjusted.effects.bonds = (adjusted.effects.bonds || 0) + 2;
+      adjusted.deploymentImpact.trust += 4;
+    } else if (option.partnerFocus && operation.trust <= 35) {
+      adjusted.detail += " Local confidence is low, so clear follow-through will be important.";
+    }
+    if (option.recoveryFocus && operation.fatigue >= 60) {
+      adjusted.detail += " Your tired team will benefit from protecting recovery time.";
+      adjusted.effects.wellness = (adjusted.effects.wellness || 0) + 3;
+      adjusted.deploymentImpact.fatigue -= 8;
+    }
+    return adjusted;
+  });
+  return {
+    title: `Orders: ${order.title}`,
+    text: `${order.directive} Your team is assigned to ${operation.location}. ${context}`,
+    options,
+  };
+}
+
+function applyDeploymentImpact(career, impact = {}) {
+  const operation = career.deployment;
+  if (!operation) return;
+  operation.trust = Math.max(0, Math.min(100, operation.trust + (impact.trust || 0)));
+  operation.readiness = Math.max(0, Math.min(100, operation.readiness + (impact.readiness || 0)));
+  operation.fatigue = Math.max(0, Math.min(100, operation.fatigue + (impact.fatigue || 0)));
+}
+
+function renderDeploymentTracker(operation) {
+  const meters = [
+    ["Local trust", operation.trust],
+    ["Team readiness", operation.readiness],
+    ["Team fatigue", operation.fatigue],
+  ];
+  return `<section class="deployment-tracker" aria-label="Deployment operation status">
+    <div class="deployment-tracker-heading"><span>Operation status</span><strong>Order ${operation.step + 1} / ${operation.orderIds.length}</strong></div>
+    <div class="deployment-meters">${meters.map(([label, value]) => `<div><div class="deployment-meter-label"><span>${label}</span><strong>${value}</strong></div><div class="meter" role="progressbar" aria-label="${label}" aria-valuenow="${value}" aria-valuemin="0" aria-valuemax="100"><span style="width:${value}%"></span></div></div>`).join("")}</div>
+  </section>`;
 }
 
 function rankName(career) {
@@ -800,7 +925,7 @@ function renderActivityDashboard(career) {
         <section class="event-card activity-hub">
           <p class="eyebrow">Your time / Your choice</p>
           <h2>What would you like to do?</h2>
-          <p>Choose a monthly routine in any order, talk with people, and decide when you are ready to move on. Each choice covers a month; wrapping early fast-forwards the rest of the year.</p>
+          <p>Choose a monthly routine in any order, talk with people, and decide when you are ready to move on. Each month brings a random encounter and attribute check; wrapping early fast-forwards the rest of the year.</p>
           <div class="activity-progress"><span>Monthly routines this year</span><strong>${career.actionsThisYear} / ${ACTIVITIES_PER_YEAR}</strong></div>
           <div class="meter" role="progressbar" aria-label="Monthly routines completed this year" aria-valuenow="${career.actionsThisYear}" aria-valuemin="0" aria-valuemax="${ACTIVITIES_PER_YEAR}"><span style="width:${career.actionsThisYear / ACTIVITIES_PER_YEAR * 100}%"></span></div>
           ${activities}
@@ -988,11 +1113,21 @@ function chooseActivity(activityId) {
   const primaryGain = Object.entries(activity.effects)
     .filter(([key, value]) => key in career.stats && value > 0)
     .sort((left, right) => right[1] - left[1])[0]?.[0];
+  const encounter = randomItem(MONTHLY_ENCOUNTERS);
+  const roll = randomInteger(1, 20);
+  const modifier = Math.floor(career.stats[encounter.stat] / 10);
+  const total = roll + modifier;
+  const critical = roll === 20;
+  const succeeded = critical || total >= encounter.difficulty;
   applyCareerEffects(career, activity.effects);
-  const milestone = awardDevelopment(career, 10, primaryGain);
-  const outcome = [activity.result, milestone].filter(Boolean).join(" ");
+  if (succeeded) {
+    applyCareerEffects(career, { [encounter.stat]: critical ? 4 : 2, merit: critical ? 2 : 1 });
+  }
+  const milestone = awardDevelopment(career, 10 + (critical ? 5 : 0), primaryGain);
+  const check = `D20 ${roll} + ${modifier} ${encounter.stat} = ${total} vs. DC ${encounter.difficulty}: ${critical ? "critical success" : succeeded ? "success" : "setback"}.`;
+  const outcome = [activity.result, encounter[succeeded ? "success" : "setback"], check, milestone].filter(Boolean).join(" ");
   career.actionsThisYear += 1;
-  career.history.push({ year: career.year, title: activity.title, text: outcome });
+  career.history.push({ year: career.year, title: `${activity.title} / ${encounter.title}`, text: outcome });
   saveState();
   showNotice(outcome);
   render();
