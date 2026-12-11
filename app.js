@@ -71,8 +71,8 @@ const notice = document.querySelector("#notice");
 const nav = document.querySelector(".main-nav");
 let activeView = "overview";
 let targetCode = "";
-let state = loadState();
 let noticeTimer;
+let state = loadState();
 
 function countryName(code) {
   return COUNTRIES.find((country) => country.code === code)?.name || code;
@@ -101,12 +101,66 @@ function initialCountryCode() {
   return "US";
 }
 
+function isValidSavedCampaign(campaign) {
+  const numericFields = ["treasury", "stability", "influence", "readiness", "economy", "territory"];
+  const validCountry = (code) => COUNTRY_CODES.includes(code);
+  const validEvent = (event) => event === null || (
+    event
+    && typeof event.title === "string"
+    && typeof event.text === "string"
+    && Array.isArray(event.options)
+    && event.options.every((option) => (
+      typeof option.id === "string"
+      && typeof option.title === "string"
+      && typeof option.detail === "string"
+      && option.effects
+      && Object.values(option.effects).every(Number.isFinite)
+    ))
+  );
+  const validCrisis = (crisis) => crisis === null || (
+    crisis
+    && validCountry(crisis.targetCode)
+    && typeof crisis.defendingAlly === "boolean"
+  );
+
+  return Boolean(
+    campaign
+    && campaign.version === 1
+    && validCountry(campaign.countryCode)
+    && Number.isInteger(campaign.year)
+    && Number.isInteger(campaign.actions)
+    && campaign.actions >= 0
+    && numericFields.every((field) => Number.isFinite(campaign[field]))
+    && Array.isArray(campaign.treaties)
+    && campaign.treaties.every((treaty) => (
+      validCountry(treaty.country)
+      && ["alliance", "nonaggression", "trade"].includes(treaty.type)
+      && Number.isInteger(treaty.year)
+    ))
+    && Array.isArray(campaign.tradePartners)
+    && campaign.tradePartners.every(validCountry)
+    && campaign.relations
+    && typeof campaign.relations === "object"
+    && !Array.isArray(campaign.relations)
+    && Object.entries(campaign.relations).every(([code, value]) => validCountry(code) && Number.isFinite(value))
+    && validEvent(campaign.pendingEvent)
+    && validCrisis(campaign.crisis)
+    && Array.isArray(campaign.feed)
+    && campaign.feed.every((entry) => (
+      Number.isInteger(entry.year)
+      && typeof entry.category === "string"
+      && typeof entry.title === "string"
+      && typeof entry.text === "string"
+    ))
+  );
+}
+
 function loadState() {
   try {
     const saved = localStorage.getItem(STORAGE_KEY);
     if (!saved) return null;
     const parsed = JSON.parse(saved);
-    if (parsed.version !== 1 || !COUNTRY_CODES.includes(parsed.countryCode)) {
+    if (!isValidSavedCampaign(parsed)) {
       showNotice("Saved campaign data could not be read. Start a new campaign to continue.");
       return null;
     }
