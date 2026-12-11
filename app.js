@@ -1,81 +1,50 @@
-const STORAGE_KEY = "worldstate-simulator-v1";
-const COUNTRY_CODES = "AD AE AF AG AI AL AM AO AR AS AT AU AW AX AZ BA BB BD BE BF BG BH BI BJ BL BM BN BO BQ BR BS BT BV BW BY BZ CA CC CD CF CG CH CI CK CL CM CN CO CR CU CV CW CX CY CZ DE DJ DK DM DO DZ EC EE EG EH ER ES ET FI FJ FK FM FO FR GA GB GD GE GF GG GH GI GL GM GN GP GQ GR GS GT GU GW GY HK HM HN HR HT HU ID IE IM IN IO IQ IR IS IT JE JM JO JP KE KG KH KI KM KN KP KR KW KY KZ LA LB LC LI LK LR LS LT LU LV LY MA MC MD ME MF MG MH MK ML MM MN MO MP MQ MR MS MT MU MV MW MX MY MZ NA NC NE NF NG NI NL NO NP NR NU NZ OM PA PE PF PG PH PK PL PM PN PR PS PT PW PY QA RE RO RS RU RW SA SB SC SD SE SG SH SI SJ SK SL SM SN SO SR SS ST SV SX SY SZ TC TD TF TG TH TJ TK TL TM TN TO TR TT TV TW TZ UA UG UM US UY UZ VA VC VE VG VI VN VU WF WS YE YT ZA ZM ZW XK".split(" ");
-COUNTRY_CODES.push("IL");
-const COUNTRY_NAMES = new Intl.DisplayNames(["en"], { type: "region" });
-const COUNTRIES = COUNTRY_CODES
-  .map((code) => ({
-    code,
-    name: code === "XK" ? "Kosovo" : COUNTRY_NAMES.of(code),
-  }))
-  .sort((left, right) => left.name.localeCompare(right.name));
-
-const GLOBAL_EVENTS = [
-  {
-    title: "A global energy shock",
-    text: "A sudden supply disruption sends energy prices climbing. Governments are looking for ways to steady essential services.",
-    options: [
-      { id: "reserves", title: "Release strategic reserves", detail: "Use public funds to cushion the immediate price spike.", effects: { treasury: -18, stability: 8 } },
-      { id: "efficiency", title: "Accelerate efficiency investment", detail: "Fund long-term savings while accepting a tighter budget today.", effects: { treasury: -24, economy: 5 } },
-      { id: "market", title: "Let the market adjust", detail: "Preserve the budget, though public confidence may dip.", effects: { stability: -5, treasury: 8 } },
-    ],
-  },
-  {
-    title: "Severe weather emergency",
-    text: "Flooding and storms have disrupted communities in several regions. International relief organizations are coordinating support.",
-    options: [
-      { id: "relief", title: "Send a relief contribution", detail: "Help with recovery and build goodwill abroad.", effects: { treasury: -20, influence: 9, stability: 2 } },
-      { id: "domestic", title: "Prioritize domestic preparedness", detail: "Strengthen local resilience and public confidence.", effects: { treasury: -12, stability: 8 } },
-      { id: "observe", title: "Conserve resources for now", detail: "Keep funds available for future needs.", effects: { treasury: 8, influence: -3 } },
-    ],
-  },
-  {
-    title: "Disruption to international shipping",
-    text: "A key shipping corridor is operating below capacity. Importers warn that delays could raise costs around the world.",
-    options: [
-      { id: "coordinate", title: "Coordinate a diplomatic response", detail: "Spend influence to bring trading partners together.", effects: { influence: -6, economy: 3 } },
-      { id: "support", title: "Support affected businesses", detail: "Use the treasury to help keep essential goods moving.", effects: { treasury: -18, stability: 5 } },
-      { id: "wait", title: "Wait for conditions to improve", detail: "Avoid new commitments and accept some economic uncertainty.", effects: { economy: -2, treasury: 5 } },
-    ],
-  },
-  {
-    title: "A medical research breakthrough",
-    text: "Researchers announce a promising medical advance. Countries are discussing how to fund development and share access.",
-    options: [
-      { id: "research", title: "Invest in research", detail: "Fund local institutions and build economic capacity.", effects: { treasury: -22, economy: 6 } },
-      { id: "share", title: "Join an international partnership", detail: "Share expertise and strengthen diplomatic ties.", effects: { treasury: -10, influence: 8, stability: 2 } },
-      { id: "monitor", title: "Monitor the results", detail: "Wait for more evidence before committing public funds.", effects: { stability: -2, treasury: 4 } },
-    ],
-  },
-  {
-    title: "A regional food shortage",
-    text: "Poor harvests and transport delays have left several communities short of staple foods. Aid groups are asking for predictable support.",
-    options: [
-      { id: "food-aid", title: "Contribute to emergency food aid", detail: "Help relief agencies reach affected communities.", effects: { treasury: -18, influence: 7, stability: 3 } },
-      { id: "trade", title: "Open temporary trade channels", detail: "Ease restrictions on essential food imports.", effects: { economy: -2, stability: 7 } },
-      { id: "reserves", title: "Protect national reserves", detail: "Keep domestic supplies secure, at a diplomatic cost.", effects: { influence: -4, stability: 2, treasury: 5 } },
-    ],
-  },
-  {
-    title: "A breakthrough in clean energy",
-    text: "A new clean-energy technology is ready for wider trials. Early investment could improve long-term resilience.",
-    options: [
-      { id: "pilot", title: "Fund a national pilot", detail: "Invest now to strengthen the economy over time.", effects: { treasury: -20, economy: 7 } },
-      { id: "coalition", title: "Join a multinational research group", detail: "Share costs and gain diplomatic influence.", effects: { treasury: -10, influence: 7, economy: 2 } },
-      { id: "defer", title: "Defer the investment", detail: "Keep the budget flexible for other priorities.", effects: { treasury: 7, economy: -2 } },
-    ],
-  },
+const STORAGE_KEY = "worldstate-cold-war-rts-v1";
+const MONTH_NAMES = [
+  "January", "February", "March", "April", "May", "June",
+  "July", "August", "September", "October", "November", "December",
+];
+const MONTH_DURATION_MS = 2500;
+const SIDES = {
+  west: { name: "Western bloc", leader: "United States", start: "USA" },
+  soviet: { name: "Soviet bloc", leader: "Soviet Union", start: "RUS" },
+  neutral: { name: "Non-aligned", leader: "Non-aligned", start: "" },
+};
+const WESTERN_BLOC = new Set([
+  "USA", "CAN", "GBR", "FRA", "BEL", "NLD", "LUX", "DNK", "NOR", "ISL",
+  "ITA", "PRT", "GRC", "TUR", "AUS", "NZL", "PHL", "KOR",
+]);
+const SOVIET_BLOC = new Set([
+  "RUS", "POL", "CZE", "SVK", "HUN", "ROU", "BGR", "ALB", "UKR", "BLR",
+  "LTU", "LVA", "EST", "GEO", "ARM", "AZE", "KAZ", "KGZ", "TJK", "TKM",
+  "UZB", "PRK", "MNG",
+]);
+const TIMELINE_EVENTS = [
+  { id: "truman-doctrine", year: 1947, month: 3, text: "The Truman Doctrine signals a new US commitment to contain Soviet influence." },
+  { id: "berlin-blockade", year: 1948, month: 6, text: "The Berlin Blockade begins, sharpening the division of postwar Europe." },
+  { id: "nato", year: 1949, month: 4, text: "The North Atlantic Treaty is signed, formalizing Western collective defense." },
+  { id: "korean-war", year: 1950, month: 6, text: "War breaks out on the Korean peninsula, drawing in Cold War powers." },
+  { id: "warsaw-pact", year: 1955, month: 5, text: "The Warsaw Pact is established as the Soviet bloc's formal military alliance." },
+  { id: "hungary", year: 1956, month: 10, text: "An uprising in Hungary tests the boundaries of Soviet control in Eastern Europe." },
+  { id: "berlin-wall", year: 1961, month: 8, text: "Construction of the Berlin Wall makes the division of Europe unmistakable." },
+  { id: "cuban-missile-crisis", year: 1962, month: 10, text: "The Cuban Missile Crisis brings the superpowers to the brink of nuclear war." },
+  { id: "prague-spring", year: 1968, month: 8, text: "Warsaw Pact forces enter Czechoslovakia to end the Prague Spring reforms." },
+  { id: "afghanistan", year: 1979, month: 12, text: "The Soviet invasion of Afghanistan marks a sharp escalation in the late Cold War." },
+  { id: "wall-falls", year: 1989, month: 11, text: "The Berlin Wall opens as communist governments across Eastern Europe lose power." },
+  { id: "dissolution", year: 1991, month: 12, text: "The Soviet Union dissolves, bringing the Cold War era to a close." },
 ];
 
 const app = document.querySelector("#app");
 const notice = document.querySelector("#notice");
-const nav = document.querySelector(".main-nav");
-let activeView = "overview";
-let targetCode = "";
+const mapData = window.WORLD_MAP_DATA;
+const mapById = new Map(mapData.map((region) => [region.id, region]));
 let noticeTimer;
 let state = loadState();
+let monthProgress = 0;
+let lastFrameAt = null;
 
-function countryName(code) {
-  return COUNTRIES.find((country) => country.code === code)?.name || code;
+if (state) {
+  state.paused = true;
+  saveState();
 }
 
 function escapeHtml(value) {
@@ -88,70 +57,83 @@ function escapeHtml(value) {
   })[character]);
 }
 
-function hash(value) {
-  let result = 2166136261;
-  for (const character of value) {
-    result ^= character.charCodeAt(0);
-    result = Math.imul(result, 16777619);
-  }
-  return result >>> 0;
+function regionName(code) {
+  return mapById.get(code)?.name || code;
 }
 
-function initialCountryCode() {
-  return "US";
+function sideName(side) {
+  return SIDES[side]?.name || "Unknown";
 }
 
-function isValidSavedCampaign(campaign) {
-  const numericFields = ["treasury", "stability", "influence", "readiness", "economy", "territory"];
-  const validCountry = (code) => COUNTRY_CODES.includes(code);
-  const validEvent = (event) => event === null || (
-    event
-    && typeof event.title === "string"
-    && typeof event.text === "string"
-    && Array.isArray(event.options)
-    && event.options.every((option) => (
-      typeof option.id === "string"
-      && typeof option.title === "string"
-      && typeof option.detail === "string"
-      && option.effects
-      && Object.values(option.effects).every(Number.isFinite)
-    ))
-  );
-  const validCrisis = (crisis) => crisis === null || (
-    crisis
-    && validCountry(crisis.targetCode)
-    && typeof crisis.defendingAlly === "boolean"
-  );
+function showNotice(message) {
+  notice.textContent = message;
+  notice.hidden = false;
+  window.clearTimeout(noticeTimer);
+  noticeTimer = window.setTimeout(() => {
+    notice.hidden = true;
+  }, 4200);
+}
 
+function isValidCampaign(candidate) {
   return Boolean(
-    campaign
-    && campaign.version === 1
-    && validCountry(campaign.countryCode)
-    && Number.isInteger(campaign.year)
-    && Number.isInteger(campaign.actions)
-    && campaign.actions >= 0
-    && numericFields.every((field) => Number.isFinite(campaign[field]))
-    && Array.isArray(campaign.treaties)
-    && campaign.treaties.every((treaty) => (
-      validCountry(treaty.country)
-      && ["alliance", "nonaggression", "trade"].includes(treaty.type)
-      && Number.isInteger(treaty.year)
+    candidate
+    && candidate.version === 2
+    && ["west", "soviet"].includes(candidate.playerSide)
+    && Number.isInteger(candidate.year)
+    && candidate.year >= 1947
+    && candidate.year <= 1991
+    && Number.isInteger(candidate.month)
+    && candidate.month >= 1
+    && candidate.month <= 12
+    && [1, 2, 4].includes(candidate.speed)
+    && typeof candidate.paused === "boolean"
+    && typeof candidate.eraComplete === "boolean"
+    && Number.isFinite(candidate.reserves)
+    && Number.isFinite(candidate.tension)
+    && Number.isInteger(candidate.nextMoveId)
+    && candidate.nextMoveId > 0
+    && mapById.has(candidate.selectedOrigin)
+    && (candidate.selectedTarget === null || mapById.has(candidate.selectedTarget))
+    && candidate.regions
+    && Object.keys(candidate.regions).length === mapData.length
+    && mapData.every(({ id }) => (
+      candidate.regions[id]
+      && ["west", "soviet", "neutral"].includes(candidate.regions[id].side)
+      && Number.isInteger(candidate.regions[id].troops)
+      && candidate.regions[id].troops >= 0
     ))
-    && Array.isArray(campaign.tradePartners)
-    && campaign.tradePartners.every(validCountry)
-    && campaign.relations
-    && typeof campaign.relations === "object"
-    && !Array.isArray(campaign.relations)
-    && Object.entries(campaign.relations).every(([code, value]) => validCountry(code) && Number.isFinite(value))
-    && validEvent(campaign.pendingEvent)
-    && validCrisis(campaign.crisis)
-    && Array.isArray(campaign.feed)
-    && campaign.feed.every((entry) => (
+    && Array.isArray(candidate.moves)
+    && candidate.moves.every((move) => (
+      Number.isInteger(move.id)
+      && mapById.has(move.from)
+      && mapById.has(move.to)
+      && Number.isInteger(move.units)
+      && move.units > 0
+      && Number.isInteger(move.remainingMonths)
+      && move.remainingMonths > 0
+      && Number.isInteger(move.totalMonths)
+      && move.totalMonths >= move.remainingMonths
+      && ["west", "soviet"].includes(move.side)
+    ))
+    && (candidate.battle === null || (
+      candidate.battle
+      && mapById.has(candidate.battle.region)
+      && mapById.has(candidate.battle.origin)
+      && ["west", "soviet"].includes(candidate.battle.attackerSide)
+      && ["west", "soviet", "neutral"].includes(candidate.battle.defenderSide)
+      && Number.isInteger(candidate.battle.attackers)
+      && Number.isInteger(candidate.battle.defenders)
+      && Number.isInteger(candidate.battle.months)
+      && ["assault", "probe", "hold"].includes(candidate.battle.order)
+    ))
+    && Array.isArray(candidate.log)
+    && candidate.log.every((entry) => (
       Number.isInteger(entry.year)
-      && typeof entry.category === "string"
-      && typeof entry.title === "string"
+      && Number.isInteger(entry.month)
       && typeof entry.text === "string"
     ))
+    && Array.isArray(candidate.timeline)
+    && candidate.timeline.every((eventId) => typeof eventId === "string")
   );
 }
 
@@ -160,8 +142,8 @@ function loadState() {
     const saved = localStorage.getItem(STORAGE_KEY);
     if (!saved) return null;
     const parsed = JSON.parse(saved);
-    if (!isValidSavedCampaign(parsed)) {
-      showNotice("Saved campaign data could not be read. Start a new campaign to continue.");
+    if (!isValidCampaign(parsed)) {
+      showNotice("Saved campaign data could not be read. Start a new Cold War campaign.");
       return null;
     }
     return parsed;
@@ -179,594 +161,655 @@ function saveState() {
   }
 }
 
-function showNotice(message) {
-  if (!notice) return;
-  notice.textContent = message;
-  notice.hidden = false;
-  window.clearTimeout(noticeTimer);
-  noticeTimer = window.setTimeout(() => {
-    notice.hidden = true;
-  }, 4200);
+function addLog(text) {
+  state.log.unshift({ year: state.year, month: state.month, text });
+  state.log = state.log.slice(0, 8);
 }
 
-function newCampaign(code) {
-  const seed = hash(code);
+function initialSide(code) {
+  if (WESTERN_BLOC.has(code)) return "west";
+  if (SOVIET_BLOC.has(code)) return "soviet";
+  return "neutral";
+}
+
+function startCampaign(playerSide) {
+  const regions = {};
+  for (const { id } of mapData) {
+    const side = initialSide(id);
+    regions[id] = { side, troops: side === "neutral" ? 0 : 1 };
+  }
+  regions.USA.troops = 8;
+  regions.RUS.troops = 8;
+  regions.GBR.troops = 3;
+  regions.POL.troops = 2;
+  regions.GRC.troops = 2;
+  regions.TUR.troops = 2;
+  regions.PRK.troops = 2;
+
   state = {
-    version: 1,
-    countryCode: code,
-    year: 2026,
-    actions: 2,
-    treasury: 75 + (seed % 31),
-    stability: 54 + (seed % 21),
-    influence: 28 + (seed % 19),
-    readiness: 44 + (seed % 25),
-    economy: 42 + (seed % 24),
-    territory: 4 + (seed % 8),
-    treaties: [],
-    tradePartners: [],
-    relations: {},
-    pendingEvent: null,
-    crisis: null,
-    feed: [{
-      year: 2026,
-      category: "CAMPAIGN",
-      title: `${countryName(code)} begins a new chapter`,
-      text: "A new government takes office and sets its priorities for the years ahead.",
-    }],
+    version: 2,
+    playerSide,
+    year: 1947,
+    month: 1,
+    speed: 1,
+    paused: false,
+    eraComplete: false,
+    reserves: 6,
+    tension: 22,
+    regions,
+    selectedOrigin: SIDES[playerSide].start,
+    selectedTarget: null,
+    moves: [],
+    nextMoveId: 1,
+    battle: null,
+    log: [],
+    timeline: [],
   };
-  targetCode = defaultTargetCode();
-  activeView = "overview";
+  addLog(`Campaign begins in 1947. You command the ${sideName(playerSide)}.`);
+  monthProgress = 0;
   saveState();
   render();
 }
 
-function defaultTargetCode() {
-  return COUNTRY_CODES.find((code) => code !== state?.countryCode) || "CA";
+function renderSetup() {
+  return `
+    <section class="setup-screen">
+      <div class="setup-copy">
+        <p class="eyebrow">Global strategy · 1947–1991</p>
+        <h1>A world divided.<br><span>History in your hands.</span></h1>
+        <p class="lede">Command a Cold War bloc on an interactive world map. Move divisions across borders, watch them travel, and direct the fighting when they reach the front.</p>
+        <p class="era-note">A historically inspired opening; territorial outlines are simplified to present-day map boundaries.</p>
+      </div>
+      <div class="faction-choices">
+        <button class="faction-card west-card" data-action="start" data-side="west" type="button">
+          <span class="faction-label">WESTERN BLOC</span>
+          <strong>United States</strong>
+          <span>Lead the Western alliance and defend its global position.</span>
+          <span class="faction-cta">Begin in 1947 <b aria-hidden="true">→</b></span>
+        </button>
+        <button class="faction-card soviet-card" data-action="start" data-side="soviet" type="button">
+          <span class="faction-label">SOVIET BLOC</span>
+          <strong>Soviet Union</strong>
+          <span>Direct the Soviet sphere and challenge Western influence.</span>
+          <span class="faction-cta">Begin in 1947 <b aria-hidden="true">→</b></span>
+        </button>
+      </div>
+      <p class="setup-footnote">Pause and resume at any time. Choose your speed; orders continue while the clock runs.</p>
+    </section>
+  `;
 }
 
-function relationWith(code) {
-  if (Number.isFinite(state.relations[code])) return state.relations[code];
-  return 25 + (hash(`${state.countryCode}-${code}`) % 56);
+function renderClockControls() {
+  return `
+    <div class="clock-controls" aria-label="Simulation controls">
+      <span class="clock-status ${state.paused ? "is-paused" : ""}">${state.eraComplete ? "ERA COMPLETE" : state.paused ? "PAUSED" : "LIVE"}</span>
+      <button class="clock-button primary-control" data-action="toggle-clock" type="button" ${state.eraComplete ? "disabled" : ""}>${state.paused ? "Resume" : "Pause"}</button>
+      <span class="speed-label">SPEED</span>
+      ${[1, 2, 4].map((speed) => `<button class="speed-button ${state.speed === speed ? "selected" : ""}" data-speed="${speed}" type="button" aria-pressed="${state.speed === speed}" ${state.eraComplete ? "disabled" : ""}>${speed}×</button>`).join("")}
+    </div>
+  `;
 }
 
-function nationProfile(code) {
-  const seed = hash(code);
-  return {
-    influence: 20 + (seed % 81),
-    economy: 20 + ((seed >>> 7) % 81),
-    readiness: 20 + ((seed >>> 14) % 81),
-  };
+function renderCountryPaths() {
+  return mapData.map((region) => {
+    const territory = state.regions[region.id];
+    const playable = region.id !== "ATA";
+    const classes = [
+      "country-shape",
+      playable ? "" : "non-playable",
+      `side-${territory.side}`,
+      state.selectedOrigin === region.id ? "is-origin" : "",
+      state.selectedTarget === region.id ? "is-target" : "",
+      state.battle?.region === region.id ? "is-battle" : "",
+    ].filter(Boolean).join(" ");
+    const label = `${regionName(region.id)} · ${sideName(territory.side)} · ${territory.troops} divisions`;
+    return `<path class="${classes}" d="${region.path}" ${playable ? `data-region="${region.id}" tabindex="0" role="button"` : ""} aria-label="${escapeHtml(label)}"><title>${escapeHtml(label)}</title></path>`;
+  }).join("");
 }
 
-function countryOptions(selected) {
-  return COUNTRIES
-    .filter((country) => country.code !== state?.countryCode)
-    .map((country) => `<option value="${country.code}" ${country.code === selected ? "selected" : ""}>${escapeHtml(country.name)}</option>`)
-    .join("");
+function renderStationedUnits() {
+  return Object.entries(state.regions)
+    .filter(([code, territory]) => territory.troops >= 2 || code === state.selectedOrigin)
+    .map(([code, territory]) => {
+      const [x, y] = mapById.get(code).center;
+      return `<g class="unit-marker side-${territory.side}" aria-label="${territory.troops} divisions in ${escapeHtml(regionName(code))}"><circle cx="${x}" cy="${y}" r="10"></circle><text x="${x}" y="${y + 3}">${territory.troops}</text></g>`;
+    }).join("");
+}
+
+function routePath(from, to) {
+  const [x1, y1] = mapById.get(from).center;
+  const [x2, y2] = mapById.get(to).center;
+  return `M${x1} ${y1} L${x2} ${y2}`;
+}
+
+function renderMovementRoutes() {
+  return state.moves.map((move) => {
+    const path = routePath(move.from, move.to);
+    const [x, y] = mapById.get(move.from).center;
+    return `
+      <path class="movement-route side-${move.side}" d="${path}"></path>
+      <g class="transit-unit side-${move.side}">
+        <circle id="transit-${move.id}" cx="${x}" cy="${y}" r="10"></circle>
+        <text id="transit-count-${move.id}" x="${x}" y="${y + 3}">${move.units}</text>
+        <title>${move.units} divisions en route from ${escapeHtml(regionName(move.from))} to ${escapeHtml(regionName(move.to))}</title>
+      </g>`;
+  }).join("");
+}
+
+function renderMap() {
+  return `
+    <section class="map-panel" aria-label="World map command board">
+      <div class="map-panel-heading">
+        <div><p class="eyebrow">Theaters of operation</p><h2>World map</h2></div>
+        <span class="map-hint">Select a friendly territory, then a neighboring region</span>
+      </div>
+      <div class="map-viewport">
+        <svg class="world-map" viewBox="0 0 1200 600" role="group" aria-label="Interactive map of the world">
+          <defs><pattern id="map-grid" width="100" height="100" patternUnits="userSpaceOnUse"><path d="M100 0H0V100" fill="none" stroke="#79908a" stroke-opacity=".09" stroke-width="1"/></pattern></defs>
+          <rect class="map-ocean" width="1200" height="600"></rect>
+          <rect width="1200" height="600" fill="url(#map-grid)" pointer-events="none"></rect>
+          <g class="country-layer">${renderCountryPaths()}</g>
+          <g class="movement-layer">${renderMovementRoutes()}</g>
+          <g class="stationed-units">${renderStationedUnits()}</g>
+          ${state.battle ? `<g class="battle-marker"><circle cx="${mapById.get(state.battle.region).center[0]}" cy="${mapById.get(state.battle.region).center[1]}" r="17"></circle><text x="${mapById.get(state.battle.region).center[0]}" y="${mapById.get(state.battle.region).center[1] + 5}">!</text></g>` : ""}
+        </svg>
+      </div>
+      <div class="map-legend" aria-label="Map legend">
+        <span><i class="legend-swatch west-swatch"></i>Western bloc</span>
+        <span><i class="legend-swatch soviet-swatch"></i>Soviet bloc</span>
+        <span><i class="legend-swatch neutral-swatch"></i>Non-aligned</span>
+        <span><i class="legend-unit">3</i>Divisions</span>
+        <span><i class="legend-route"></i>Units in transit</span>
+      </div>
+    </section>
+  `;
+}
+
+function hasEnemyMovement() {
+  return state.moves.some((move) => move.side !== state.playerSide);
+}
+
+function canOrderAttack() {
+  return !state.battle && !state.moves.some((move) => (
+    state.regions[move.to].side !== state.playerSide
+  ));
+}
+
+function renderBattle() {
+  const battle = state.battle;
+  const playerAttacking = battle.attackerSide === state.playerSide;
+  const playerUnits = playerAttacking ? battle.attackers : battle.defenders;
+  const opposingUnits = playerAttacking ? battle.defenders : battle.attackers;
+  const withdrawLabel = playerAttacking ? "Withdraw" : "Fall back";
+  const fallbackExists = playerAttacking || mapById.get(battle.region).neighbors.some((code) => (
+    state.regions[code].side === state.playerSide
+  ));
+  return `
+    <section class="battle-panel">
+      <p class="eyebrow battle-eyebrow">Active engagement · ${playerAttacking ? "You are attacking" : "You are defending"}</p>
+      <h2>${escapeHtml(regionName(battle.region))}</h2>
+      <div class="battle-forces">
+        <span><small>Your force</small><strong>${playerUnits}</strong></span>
+        <span class="versus">VS</span>
+        <span><small>${escapeHtml(sideName(playerAttacking ? battle.defenderSide : battle.attackerSide))}</small><strong>${opposingUnits}</strong></span>
+      </div>
+      <p class="small-copy">Issue orders as the engagement develops. Current order: <strong>${battle.order.toUpperCase()}</strong></p>
+      <div class="battle-orders">
+        <button data-battle-order="assault" type="button">${playerAttacking ? "Assault" : "Counterattack"}</button>
+        <button data-battle-order="probe" type="button">${playerAttacking ? "Probe" : "Reinforce line"}</button>
+        <button data-battle-order="hold" type="button">Hold position</button>
+      </div>
+      <button class="retreat-button" data-action="withdraw" type="button" ${fallbackExists ? "" : "disabled"}>${withdrawLabel}</button>
+    </section>
+  `;
+}
+
+function renderSelection() {
+  const originCode = state.selectedOrigin;
+  const targetCode = state.selectedTarget;
+  const origin = originCode ? state.regions[originCode] : null;
+  const target = targetCode ? state.regions[targetCode] : null;
+  const neighbors = origin ? mapById.get(originCode).neighbors : [];
+  const isNeighbor = targetCode && neighbors.includes(targetCode);
+  const sameSide = target && target.side === state.playerSide;
+  const attackAllowed = sameSide || canOrderAttack();
+  const maxUnits = origin?.troops || 0;
+  const destinationMessage = !target
+    ? "Choose a neighboring country on the map as your destination."
+    : !isNeighbor
+      ? "That territory does not share a border or sea route with your selected origin."
+      : sameSide
+        ? `Move divisions to ${regionName(targetCode)}.`
+        : `Attack ${regionName(targetCode)}. A battle will begin when your units arrive.`;
+  return `
+    <section class="selection-panel">
+      <p class="eyebrow">Unit command</p>
+      <h2>${origin ? escapeHtml(regionName(originCode)) : "Select a territory"}</h2>
+      ${origin ? `
+        <div class="territory-readout">
+          <span>Alignment<strong>${escapeHtml(sideName(origin.side))}</strong></span>
+          <span>Stationed<strong>${origin.troops} divisions</strong></span>
+          <span>Adjacent regions<strong>${neighbors.length}</strong></span>
+        </div>
+        <div class="reinforce-row">
+          <span>Reserves: <strong>${state.reserves}</strong></span>
+          <button class="small-button" data-action="reinforce" type="button" ${state.reserves < 1 || origin.side !== state.playerSide ? "disabled" : ""}>Deploy 1 division</button>
+        </div>
+        <label class="field-label" for="unit-count">Divisions to move</label>
+        <input id="unit-count" class="unit-count" type="number" min="1" max="${maxUnits}" value="${maxUnits ? Math.max(1, Math.floor(maxUnits / 2)) : 1}" ${origin.side !== state.playerSide || maxUnits < 1 ? "disabled" : ""}>
+        <div class="destination-box ${target && !isNeighbor ? "invalid-destination" : ""}">
+          <span class="destination-label">Destination</span>
+          <p>${escapeHtml(destinationMessage)}</p>
+        </div>
+        <button class="order-button" data-action="order-units" type="button" ${!isNeighbor || !maxUnits || origin.side !== state.playerSide || !attackAllowed ? "disabled" : ""}>
+          ${target && sameSide ? "Move units" : target ? "Order attack" : "Choose destination"}
+        </button>
+        ${target && !sameSide && !attackAllowed ? '<p class="small-copy warning-copy">Resolve the current battle or movement before opening another front.</p>' : ""}
+      ` : '<p class="small-copy">Click a territory aligned with your bloc to select a force. Then choose a neighboring region.</p>'}
+      ${state.moves.length ? `
+        <div class="movement-list">
+          <h3>Units in transit</h3>
+          ${state.moves.map((move) => `<p><strong>${move.units}</strong> divisions · ${escapeHtml(regionName(move.from))} → ${escapeHtml(regionName(move.to))}<small>${move.remainingMonths} month${move.remainingMonths === 1 ? "" : "s"} to arrival</small></p>`).join("")}
+        </div>` : ""}
+    </section>
+  `;
+}
+
+function renderSituationLog() {
+  return `
+    <section class="log-panel">
+      <div class="panel-heading"><div><p class="eyebrow">Signals &amp; dispatches</p><h2>Situation log</h2></div><span class="tension-readout">TENSION <strong>${state.tension}</strong></span></div>
+      <div class="log-list">${state.log.map((entry) => `<article class="log-entry"><time>${MONTH_NAMES[entry.month - 1]} ${entry.year}</time><p>${escapeHtml(entry.text)}</p></article>`).join("") || '<p class="small-copy">No new reports.</p>'}</div>
+    </section>
+  `;
 }
 
 function render() {
-  nav.hidden = !state;
-  document.querySelectorAll(".nav-button").forEach((button) => {
-    button.classList.toggle("active", button.dataset.view === activeView);
-  });
   if (!state) {
     app.innerHTML = renderSetup();
     return;
   }
+  const owned = Object.values(state.regions).filter((region) => region.side === state.playerSide).length;
+  const stationedUnits = Object.values(state.regions)
+    .filter((region) => region.side === state.playerSide)
+    .reduce((total, region) => total + region.troops, 0);
+  const movingUnits = state.moves
+    .filter((move) => move.side === state.playerSide)
+    .reduce((total, move) => total + move.units, 0);
+  const attackingUnits = state.battle?.attackerSide === state.playerSide ? state.battle.attackers : 0;
+  const fieldUnits = stationedUnits + movingUnits + attackingUnits;
   app.innerHTML = `
-    <div class="campaign-bar">
-      <div><span class="eyebrow">National strategy simulator</span><strong>${escapeHtml(countryName(state.countryCode))}</strong></div>
-      <div class="campaign-meta"><span>YEAR ${state.year}</span><button class="text-button" type="button" data-action="new-campaign">New campaign</button></div>
-    </div>
-    ${activeView === "overview" ? renderOverview() : ""}
-    ${activeView === "diplomacy" ? renderDiplomacy() : ""}
-    ${activeView === "world" ? renderWorld() : ""}
-    ${activeView === "briefings" ? renderBriefings() : ""}
-  `;
-}
-
-function renderSetup() {
-  const options = COUNTRIES
-    .map((country) => `<option value="${country.code}" ${country.code === initialCountryCode() ? "selected" : ""}>${escapeHtml(country.name)}</option>`)
-    .join("");
-  return `
-    <section class="setup-layout">
-      <div class="setup-copy">
-        <p class="eyebrow">A world in motion · 2026</p>
-        <h1>Lead your nation.<br><span>Shape what comes next.</span></h1>
-        <p class="lede">Balance your economy, build alliances, negotiate treaties, and guide your country through a changing world. Every turn brings new choices—and consequences.</p>
-        <form id="start-form" class="start-form">
-          <label for="country-select">Choose a country</label>
-          <select id="country-select" name="country" required>${options}</select>
-          <button class="primary-button" type="submit">Start new campaign <span aria-hidden="true">→</span></button>
-        </form>
-        <p class="disclaimer">An alternate-history strategy game. Diplomacy, events, and territorial outcomes are fictional and abstract.</p>
-      </div>
-      <aside class="setup-aside">
-        <span class="aside-kicker">YOUR BRIEFING</span>
-        <h2>Steady hands.<br>Long view.</h2>
-        <ul>
-          <li>Manage your treasury and domestic stability</li>
-          <li>Build partnerships with countries worldwide</li>
-          <li>Respond to global events and territorial disputes</li>
-          <li>Protect your interests and support your allies</li>
-        </ul>
-      </aside>
+    <section class="command-header">
+      <div class="date-block"><span class="eyebrow">Cold War operations · 1947–1991</span><strong>${MONTH_NAMES[state.month - 1]} ${state.year}</strong><span class="bloc-name">${escapeHtml(sideName(state.playerSide))} · ${escapeHtml(SIDES[state.playerSide].leader)}</span></div>
+      ${renderClockControls()}
+      <div class="campaign-stats"><span>CONTROLLED<strong>${owned}</strong></span><span>FIELD DIVISIONS<strong>${fieldUnits}</strong></span><span>RESERVES<strong>${state.reserves}</strong></span></div>
+      <button class="new-campaign-button" data-action="new-campaign" type="button">New campaign</button>
     </section>
-  `;
-}
-
-function renderMetric(label, value, suffix = "") {
-  return `<div class="metric-card"><span>${label}</span><strong>${value}${suffix}</strong></div>`;
-}
-
-function renderOverview() {
-  const actionsLeft = state.actions;
-  return `
-    <section class="page-heading">
-      <div><p class="eyebrow">National dashboard</p><h1>${escapeHtml(countryName(state.countryCode))}</h1></div>
-      <div class="turn-badge"><span>GOVERNMENT ACTIONS</span><strong>${actionsLeft} <small>remaining</small></strong></div>
-    </section>
-    <section class="metrics-grid" aria-label="National indicators">
-      ${renderMetric("Treasury", state.treasury, "B")}
-      ${renderMetric("Stability", state.stability, "%")}
-      ${renderMetric("Influence", state.influence, "%")}
-      ${renderMetric("Readiness", state.readiness, "%")}
-      ${renderMetric("Economy", state.economy, "%")}
-      ${renderMetric("Controlled regions", state.territory)}
-    </section>
-    ${renderWorldChallenges()}
-    <div class="overview-grid">
-      <section class="panel action-panel">
-        <div class="panel-heading"><div><p class="eyebrow">Choose your priorities</p><h2>Government actions</h2></div><span class="small-copy">${actionsLeft} action${actionsLeft === 1 ? "" : "s"} this year</span></div>
-        <div class="action-grid">
-          <article class="action-card"><span class="action-icon">01</span><h3>Invest in the economy</h3><p>Fund jobs and infrastructure to raise future revenue.</p><span class="action-cost">Cost: 24B · Economy +6</span><button data-action="invest" ${actionsLeft < 1 || state.treasury < 24 || state.economy >= 100 ? "disabled" : ""}>Invest</button></article>
-          <article class="action-card"><span class="action-icon">02</span><h3>Strengthen public services</h3><p>Improve confidence and resilience at home.</p><span class="action-cost">Cost: 16B · Stability +8</span><button data-action="services" ${actionsLeft < 1 || state.treasury < 16 || state.stability >= 100 ? "disabled" : ""}>Fund services</button></article>
-          <article class="action-card"><span class="action-icon">03</span><h3>Improve defense readiness</h3><p>Maintain a credible, defensive posture to protect your country and its partners.</p><span class="action-cost">Cost: 20B · Readiness +9</span><button data-action="defense" ${actionsLeft < 1 || state.treasury < 20 || state.readiness >= 100 ? "disabled" : ""}>Fund readiness</button></article>
-          <article class="action-card"><span class="action-icon">04</span><h3>Build diplomatic influence</h3><p>Invest in diplomacy and international cooperation.</p><span class="action-cost">Cost: 12B · Influence +8</span><button data-action="diplomacy" ${actionsLeft < 1 || state.treasury < 12 || state.influence >= 100 ? "disabled" : ""}>Fund diplomacy</button></article>
-        </div>
-        <div class="turn-footer"><p class="small-copy">A new year brings fresh actions, revenue, and a global event.</p><button class="primary-button" data-action="advance-year" ${actionsLeft > 0 || state.pendingEvent || state.crisis ? "disabled" : ""}>Advance to ${state.year + 1} <span aria-hidden="true">→</span></button></div>
-      </section>
-      <aside class="panel snapshot-panel">
-        <p class="eyebrow">Foreign relations</p><h2>Your network</h2>
-        <div class="snapshot-row"><span>Mutual defense allies</span><strong>${state.treaties.filter((treaty) => treaty.type === "alliance").length}</strong></div>
-        <div class="snapshot-row"><span>Trade partners</span><strong>${state.tradePartners.length}</strong></div>
-        <div class="snapshot-row"><span>Active treaties</span><strong>${state.treaties.length}</strong></div>
-        <button class="secondary-button" data-view="diplomacy">Open diplomacy desk</button>
+    ${state.eraComplete ? '<div class="era-complete" role="status">The Cold War era has concluded. Start a new campaign to replay history from 1947.</div>' : ""}
+    <div class="war-room-layout">
+      <div class="map-column">${renderMap()}${renderSituationLog()}</div>
+      <aside class="command-sidebar">
+        ${state.battle ? renderBattle() : ""}
+        ${renderSelection()}
+        <div class="historical-note">1947-inspired starting alignments · present-day borders used as simplified game regions.</div>
       </aside>
     </div>
   `;
+  updateTransitMarkers(monthProgress);
 }
 
-function renderWorldChallenges() {
-  let markup = "";
-  if (state.pendingEvent) {
-    const event = state.pendingEvent;
-    markup += `
-      <section class="challenge-card event-card">
-        <p class="eyebrow">Global briefing · Action required</p><h2>${escapeHtml(event.title)}</h2><p>${escapeHtml(event.text)}</p>
-        <div class="challenge-options">${event.options.map((option) => `<button class="choice-button" data-action="resolve-event" data-option="${option.id}"><strong>${escapeHtml(option.title)}</strong><small>${escapeHtml(option.detail)}</small></button>`).join("")}</div>
-      </section>`;
-  }
-  if (state.crisis) {
-    const allyCrisis = state.crisis.defendingAlly;
-    markup += `
-      <section class="challenge-card crisis-card">
-        <p class="eyebrow">${allyCrisis ? "Alliance security · Alternate-history scenario" : "Territorial dispute · Alternate-history scenario"}</p><h2>${allyCrisis ? `Security request from ${escapeHtml(countryName(state.crisis.targetCode))}` : `Dispute with ${escapeHtml(countryName(state.crisis.targetCode))}`}</h2>
-        <p>${allyCrisis ? "A mutual defense partner has asked for support during a regional security crisis. Choose whether and how to help; the outcome is resolved abstractly." : "A contested region has become the focus of a bilateral dispute. Choose how to respond; the outcome is resolved abstractly."}</p>
-        <div class="challenge-options">
-          ${allyCrisis
-            ? `<button class="choice-button" data-action="resolve-crisis" data-approach="support"><strong>Provide defensive support</strong><small>Commit resources to help protect your ally.</small></button>
-              <button class="choice-button" data-action="resolve-crisis" data-approach="arbitrate"><strong>Urge a peaceful settlement</strong><small>Use diplomatic influence to reduce the risk of escalation.</small></button>
-              <button class="choice-button" data-action="resolve-crisis" data-approach="stand-aside"><strong>Stay out of the dispute</strong><small>Preserve resources, but risk weakening the alliance.</small></button>`
-            : `<button class="choice-button" data-action="resolve-crisis" data-approach="arbitrate"><strong>Seek international arbitration</strong><small>Use diplomatic influence to pursue a peaceful settlement.</small></button>
-              <button class="choice-button" data-action="resolve-crisis" data-approach="defend"><strong>Reinforce a defensive posture</strong><small>Use readiness and treasury to protect your position.</small></button>
-              <button class="choice-button" data-action="resolve-crisis" data-approach="settle"><strong>Negotiate a compromise</strong><small>Prioritize stability, with a chance of a border adjustment.</small></button>`}
-        </div>
-      </section>`;
-  }
-  return markup;
-}
-
-function renderDiplomacy() {
-  const selected = COUNTRIES.some((country) => country.code === targetCode && country.code !== state.countryCode)
-    ? targetCode
-    : defaultTargetCode();
-  const treatyMarkup = state.treaties.length
-    ? state.treaties.map((treaty) => `<div class="list-row"><span><strong>${escapeHtml(countryName(treaty.country))}</strong><small>${escapeHtml(treatyName(treaty.type))} · signed ${treaty.year}</small></span><span class="status-tag">ACTIVE</span></div>`).join("")
-    : `<p class="empty-state">No treaties yet. Start by choosing a partner country.</p>`;
-  const tradeMarkup = state.tradePartners.length
-    ? state.tradePartners.map((code) => `<div class="list-row"><span><strong>${escapeHtml(countryName(code))}</strong><small>Annual trade income: 7B</small></span><span class="status-tag">TRADING</span></div>`).join("")
-    : `<p class="empty-state">No trade agreements yet.</p>`;
-  return `
-    <section class="page-heading"><div><p class="eyebrow">Foreign affairs</p><h1>Diplomacy desk</h1><p class="lede">Build durable relationships, negotiate formal agreements, and open new markets.</p></div></section>
-    <section class="diplomacy-grid">
-      <div class="panel diplomacy-panel">
-        <p class="eyebrow">Propose an agreement</p><h2>Choose a partner</h2>
-        <label class="field-label" for="partner-select">Country</label><select id="partner-select">${countryOptions(selected)}</select>
-        <div class="relationship-meter"><span>Current relations</span><strong>${relationWith(selected)} / 100</strong></div>
-        <p class="small-copy">A country's response depends on your relationship and diplomatic influence. A proposal uses one government action.</p>
-        <label class="field-label" for="treaty-select">Agreement</label>
-        <select id="treaty-select">
-          <option value="alliance">Mutual defense treaty</option>
-          <option value="nonaggression">Non-aggression pact</option>
-          <option value="trade">Trade agreement</option>
-        </select>
-        <button class="primary-button" data-action="propose-treaty" ${state.actions < 1 || state.influence < 5 ? "disabled" : ""}>Send proposal · 5 influence</button>
-        <div class="form-divider"></div>
-        <p class="eyebrow">Trade and prosperity</p><h2>Open a trade agreement</h2>
-        <p class="small-copy">Trade can create recurring revenue and deepen ties. A new deal uses one government action.</p>
-        <button class="secondary-button" data-action="propose-trade" ${state.actions < 1 || state.tradePartners.includes(selected) ? "disabled" : ""}>Propose trade with ${escapeHtml(countryName(selected))}</button>
-      </div>
-      <aside class="diplomacy-aside">
-        <section class="panel"><p class="eyebrow">Signed agreements</p><h2>Treaties</h2><div class="list-stack">${treatyMarkup}</div></section>
-        <section class="panel"><p class="eyebrow">Economic links</p><h2>Trade partners</h2><div class="list-stack">${tradeMarkup}</div></section>
-      </aside>
-    </section>
-  `;
-}
-
-function treatyName(type) {
-  return {
-    alliance: "Mutual defense treaty",
-    nonaggression: "Non-aggression pact",
-    trade: "Trade agreement",
-  }[type] || "Agreement";
-}
-
-function renderWorld() {
-  const profiles = COUNTRIES
-    .filter((country) => country.code !== state.countryCode)
-    .map((country) => ({ ...country, profile: nationProfile(country.code), relation: relationWith(country.code) }))
-    .sort((left, right) => right.profile.influence - left.profile.influence);
-  const rows = profiles.map((country) => `
-    <button class="country-row" data-action="set-target" data-country="${country.code}">
-      <span class="country-name">${escapeHtml(country.name)}${state.treaties.some((treaty) => treaty.country === country.code && treaty.type === "alliance") ? '<small class="ally-badge">ALLY</small>' : ""}</span>
-      <span class="country-stat"><small>Influence</small>${country.profile.influence}</span>
-      <span class="country-stat"><small>Economy</small>${country.profile.economy}</span>
-      <span class="country-stat"><small>Relations</small>${country.relation}</span>
-      <span class="country-action">Diplomacy →</span>
-    </button>`).join("");
-  return `
-    <section class="page-heading"><div><p class="eyebrow">World overview</p><h1>Countries &amp; relations</h1><p class="lede">Explore the international landscape and choose a country to engage through diplomacy.</p></div></section>
-    <section class="panel world-panel">
-      <div class="panel-heading"><div><p class="eyebrow">International directory</p><h2>${COUNTRIES.length} countries and territories</h2></div><label class="search-field"><span class="sr-only">Filter countries</span><input id="world-filter" type="search" placeholder="Search countries"></label></div>
-      <div class="country-list" id="country-list">${rows}</div>
-      <p class="small-copy world-note">Country profiles are generated for gameplay and are not real-world rankings. Borders and crisis outcomes are alternate-history abstractions.</p>
-    </section>
-  `;
-}
-
-function renderBriefings() {
-  const entries = state.feed.map((entry) => `
-    <article class="briefing-item">
-      <div class="briefing-meta"><span>${escapeHtml(entry.category)}</span><time>YEAR ${entry.year}</time></div>
-      <h2>${escapeHtml(entry.title)}</h2><p>${escapeHtml(entry.text)}</p>
-    </article>`).join("");
-  return `
-    <section class="page-heading"><div><p class="eyebrow">Situation room</p><h1>Briefings</h1><p class="lede">A record of the decisions, events, and agreements shaping your campaign.</p></div></section>
-    <section class="briefing-list">${entries || '<p class="empty-state">No briefings yet.</p>'}</section>
-  `;
-}
-
-function addBriefing(category, title, text) {
-  state.feed.unshift({ year: state.year, category, title, text });
-  state.feed = state.feed.slice(0, 60);
-}
-
-function clamp(value) {
-  return Math.max(0, Math.min(100, value));
-}
-
-function spendAction() {
-  if (state.actions < 1) {
-    showNotice("No government actions remain this year.");
-    return false;
-  }
-  state.actions -= 1;
-  return true;
-}
-
-function applyEffects(effects) {
-  for (const [key, amount] of Object.entries(effects)) {
-    if (key === "treasury") {
-      state.treasury = Math.max(0, state.treasury + amount);
-    } else if (Number.isFinite(state[key])) {
-      state[key] = clamp(state[key] + amount);
+function updateTransitMarkers(progress) {
+  for (const move of state?.moves || []) {
+    const totalProgress = Math.min(1, (
+      move.totalMonths - move.remainingMonths + progress
+    ) / move.totalMonths);
+    const from = mapById.get(move.from).center;
+    const to = mapById.get(move.to).center;
+    const x = from[0] + (to[0] - from[0]) * totalProgress;
+    const y = from[1] + (to[1] - from[1]) * totalProgress;
+    const marker = document.getElementById(`transit-${move.id}`);
+    const count = document.getElementById(`transit-count-${move.id}`);
+    if (marker) {
+      marker.setAttribute("cx", x);
+      marker.setAttribute("cy", y);
+    }
+    if (count) {
+      count.setAttribute("x", x);
+      count.setAttribute("y", y + 3);
     }
   }
+}
+
+function launchOrder() {
+  const originCode = state.selectedOrigin;
+  const targetCode = state.selectedTarget;
+  const origin = state.regions[originCode];
+  const target = state.regions[targetCode];
+  const units = Number(document.querySelector("#unit-count")?.value);
+  if (!origin || !target || !Number.isInteger(units) || units < 1 || units > origin.troops) {
+    showNotice("Choose a valid number of divisions for this order.");
+    return;
+  }
+  if (origin.side !== state.playerSide || !mapById.get(originCode).neighbors.includes(targetCode)) {
+    showNotice("Orders must begin in your territory and follow a connected route.");
+    return;
+  }
+  const isAttack = target.side !== state.playerSide;
+  if (isAttack && !canOrderAttack()) {
+    showNotice("Resolve the current battle or movement before opening another front.");
+    return;
+  }
+  const [x1, y1] = mapById.get(originCode).center;
+  const [x2, y2] = mapById.get(targetCode).center;
+  const travelMonths = Math.max(1, Math.min(5, Math.ceil(Math.hypot(x2 - x1, y2 - y1) / 140)));
+  origin.troops -= units;
+  state.moves.push({
+    id: state.nextMoveId++,
+    side: state.playerSide,
+    from: originCode,
+    to: targetCode,
+    units,
+    totalMonths: travelMonths,
+    remainingMonths: travelMonths,
+  });
+  addLog(`${units} division${units === 1 ? "" : "s"} ordered from ${regionName(originCode)} to ${regionName(targetCode)}.`);
+  saveState();
+  render();
+  showNotice(`${units} division${units === 1 ? "" : "s"} en route to ${regionName(targetCode)}.`);
+}
+
+function launchAIOffensive() {
+  if (state.battle || hasEnemyMovement()) return;
+  const enemySide = state.playerSide === "west" ? "soviet" : "west";
+  const fronts = [];
+  for (const [origin, force] of Object.entries(state.regions)) {
+    if (force.side !== enemySide || force.troops < 2) continue;
+    for (const target of mapById.get(origin).neighbors) {
+      if (state.regions[target].side === state.playerSide) fronts.push({ origin, target, force });
+    }
+  }
+  if (!fronts.length) return;
+  fronts.sort((a, b) => state.regions[a.target].troops - state.regions[b.target].troops);
+  const chosen = fronts[Math.floor(Math.random() * Math.min(fronts.length, 4))];
+  const units = Math.max(1, Math.floor(chosen.force.troops / 2));
+  chosen.force.troops -= units;
+  const [x1, y1] = mapById.get(chosen.origin).center;
+  const [x2, y2] = mapById.get(chosen.target).center;
+  const travelMonths = Math.max(1, Math.min(5, Math.ceil(Math.hypot(x2 - x1, y2 - y1) / 140)));
+  state.moves.push({
+    id: state.nextMoveId++,
+    side: enemySide,
+    from: chosen.origin,
+    to: chosen.target,
+    units,
+    totalMonths: travelMonths,
+    remainingMonths: travelMonths,
+  });
+  addLog(`${sideName(enemySide)} forces are moving from ${regionName(chosen.origin)} toward ${regionName(chosen.target)}.`);
+}
+
+function returnAttackers(battle) {
+  const origin = state.regions[battle.origin];
+  if (origin?.side === battle.attackerSide) origin.troops += Math.max(0, battle.attackers);
+}
+
+function concludeBattle(winner, message) {
+  const battle = state.battle;
+  const region = state.regions[battle.region];
+  if (winner === battle.attackerSide) {
+    region.side = battle.attackerSide;
+    region.troops = Math.max(0, battle.attackers);
+  } else {
+    region.side = battle.defenderSide;
+    region.troops = Math.max(0, battle.defenders);
+    if (battle.attackerSide === state.playerSide) returnAttackers(battle);
+  }
+  if (winner !== state.playerSide && battle.defenderSide === state.playerSide && region.side !== state.playerSide) {
+    state.tension = Math.min(100, state.tension + 8);
+  } else if (winner === state.playerSide) {
+    state.tension = Math.min(100, state.tension + 3);
+  }
+  addLog(message);
+  state.battle = null;
+}
+
+function advanceBattle() {
+  const battle = state.battle;
+  const playerAttacking = battle.attackerSide === state.playerSide;
+  const playerForce = playerAttacking ? battle.attackers : battle.defenders;
+  const enemyForce = playerAttacking ? battle.defenders : battle.attackers;
+  let enemyLosses = 0;
+  let playerLosses = 0;
+
+  if (battle.order === "assault") {
+    enemyLosses = Math.max(1, Math.ceil(playerForce * 0.4));
+    playerLosses = Math.max(1, Math.ceil(enemyForce * 0.18));
+  } else if (battle.order === "probe") {
+    enemyLosses = Math.max(1, Math.floor(playerForce * 0.2));
+    playerLosses = Math.floor(enemyForce * 0.1);
+  } else {
+    playerLosses = Math.floor(enemyForce * 0.15);
+  }
+
+  if (playerAttacking) {
+    battle.attackers = Math.max(0, battle.attackers - playerLosses);
+    battle.defenders = Math.max(0, battle.defenders - enemyLosses);
+  } else {
+    battle.defenders = Math.max(0, battle.defenders - playerLosses);
+    battle.attackers = Math.max(0, battle.attackers - enemyLosses);
+  }
+  if (battle.defenderSide === state.playerSide) {
+    state.regions[battle.region].troops = battle.defenders;
+  }
+  battle.months += 1;
+
+  if (battle.defenders === 0) {
+    concludeBattle(battle.attackerSide, `${sideName(battle.attackerSide)} forces take ${regionName(battle.region)}.`);
+  } else if (battle.attackers === 0) {
+    concludeBattle(battle.defenderSide, `${sideName(battle.defenderSide)} forces hold ${regionName(battle.region)}.`);
+  } else if (battle.months >= 12) {
+    returnAttackers(battle);
+    const region = state.regions[battle.region];
+    region.side = battle.defenderSide;
+    region.troops = battle.defenders;
+    addLog(`The fighting around ${regionName(battle.region)} settles into a stalemate. Attacking forces withdraw.`);
+    state.battle = null;
+  }
+}
+
+function arrive(move) {
+  const territory = state.regions[move.to];
+  if (territory.side === move.side) {
+    territory.troops += move.units;
+    addLog(`${move.units} divisions arrive in ${regionName(move.to)}.`);
+    return;
+  }
+  if (state.battle) {
+    showNotice("Additional forces cannot join an active battle yet.");
+    state.regions[move.from].troops += move.units;
+    return;
+  }
+  state.battle = {
+    region: move.to,
+    origin: move.from,
+    attackerSide: move.side,
+    defenderSide: territory.side,
+    attackers: move.units,
+    defenders: Math.max(1, territory.troops),
+    order: "probe",
+    months: 0,
+  };
+  addLog(`Engagement begins in ${regionName(move.to)}. Issue a battlefield order.`);
+}
+
+function advanceMonth() {
+  if (state.battle) advanceBattle();
+  const arrivals = [];
+  state.moves = state.moves.filter((move) => {
+    move.remainingMonths -= 1;
+    if (move.remainingMonths <= 0) {
+      arrivals.push(move);
+      return false;
+    }
+    return true;
+  });
+  for (const move of arrivals) arrive(move);
+
+  state.month += 1;
+  if (state.month > 12) {
+    state.month = 1;
+    state.year += 1;
+    state.reserves += 2;
+    addLog(`A new year begins. Two reserve divisions are available for deployment.`);
+    launchAIOffensive();
+  }
+  const timelineEvent = TIMELINE_EVENTS.find((event) => (
+    event.year === state.year
+    && event.month === state.month
+    && !state.timeline.includes(event.id)
+  ));
+  if (timelineEvent) {
+    state.timeline.push(timelineEvent.id);
+    state.tension = Math.min(100, state.tension + (timelineEvent.id === "cuban-missile-crisis" ? 14 : 4));
+    addLog(timelineEvent.text);
+  }
+  if (state.year === 1991 && state.month === 12) {
+    state.paused = true;
+    state.eraComplete = true;
+    addLog("The 1947–1991 campaign reaches its historical endpoint.");
+  }
+  saveState();
+  render();
+}
+
+function reinforce() {
+  const territory = state.regions[state.selectedOrigin];
+  if (!territory || territory.side !== state.playerSide || state.reserves < 1) return;
+  territory.troops += 1;
+  state.reserves -= 1;
+  addLog(`One reserve division deployed to ${regionName(state.selectedOrigin)}.`);
+  saveState();
+  render();
+}
+
+function retreat() {
+  const battle = state.battle;
+  if (!battle) return;
+  if (battle.attackerSide === state.playerSide) {
+    returnAttackers(battle);
+    state.regions[battle.region].side = battle.defenderSide;
+    state.regions[battle.region].troops = battle.defenders;
+    addLog(`Your forces withdraw from ${regionName(battle.region)}.`);
+    state.battle = null;
+  } else {
+    const fallback = mapById.get(battle.region).neighbors
+      .filter((code) => state.regions[code].side === state.playerSide)
+      .sort((a, b) => state.regions[b].troops - state.regions[a].troops)[0];
+    if (!fallback) {
+      showNotice("There is no neighboring friendly territory for a safe withdrawal.");
+      return;
+    }
+    state.regions[fallback].troops += battle.defenders;
+    state.regions[battle.region].side = battle.attackerSide;
+    state.regions[battle.region].troops = battle.attackers;
+    addLog(`Your forces fall back to ${regionName(fallback)}; ${regionName(battle.region)} is abandoned.`);
+    state.battle = null;
+  }
+  saveState();
+  render();
+}
+
+function selectRegion(code) {
+  if (!state.regions[code]) return;
+  if (state.regions[code].side === state.playerSide) {
+    state.selectedOrigin = code;
+    state.selectedTarget = null;
+  } else if (state.selectedOrigin) {
+    state.selectedTarget = code;
+  } else {
+    state.selectedTarget = code;
+    showNotice("Select a friendly territory before choosing a destination.");
+  }
+  render();
 }
 
 function handleAction(action, button) {
   switch (action) {
-    case "start": {
-      const formData = new FormData(document.querySelector("#start-form"));
-      newCampaign(formData.get("country"));
+    case "start":
+      startCampaign(button.dataset.side);
       break;
-    }
     case "new-campaign":
-      if (window.confirm("Start a new campaign? Your current campaign will be replaced.")) {
+      if (window.confirm("Start a new Cold War campaign? The current campaign will be replaced.")) {
         try {
           localStorage.removeItem(STORAGE_KEY);
         } catch (error) {
           showNotice("The old campaign could not be removed from browser storage.");
         }
         state = null;
+        monthProgress = 0;
         render();
       }
       break;
-    case "invest":
-      runInvestment("economy", 24, 6, "economy", "Investment plan approved", "Public investment is expected to strengthen future revenue.");
+    case "toggle-clock":
+      if (!state.eraComplete) {
+        state.paused = !state.paused;
+        saveState();
+        render();
+      }
       break;
-    case "services":
-      runInvestment("stability", 16, 8, "stability", "Public services strengthened", "New funding supports essential services and public confidence.");
+    case "order-units":
+      launchOrder();
       break;
-    case "defense":
-      runInvestment("readiness", 20, 9, "readiness", "Defensive readiness improved", "Funding improves the country's ability to protect its people and support its partners.");
+    case "reinforce":
+      reinforce();
       break;
-    case "diplomacy":
-      runInvestment("influence", 12, 8, "influence", "Diplomatic capacity expanded", "New resources strengthen international engagement.");
-      break;
-    case "resolve-event":
-      resolveEvent(button.dataset.option);
-      break;
-    case "resolve-crisis":
-      resolveCrisis(button.dataset.approach);
-      break;
-    case "advance-year":
-      advanceYear();
-      break;
-    case "propose-treaty":
-      proposeTreaty();
-      break;
-    case "propose-trade":
-      proposeTrade();
-      break;
-    case "set-target":
-      targetCode = button.dataset.country;
-      activeView = "diplomacy";
-      render();
+    case "withdraw":
+      retreat();
       break;
     default:
       break;
   }
 }
 
-function runInvestment(stat, cost, increase, label, title, text) {
-  if (state.actions < 1 || state.treasury < cost || state[stat] >= 100) return;
-  if (!spendAction()) return;
-  state.treasury -= cost;
-  state[stat] = clamp(state[stat] + increase);
-  addBriefing(label.toUpperCase(), title, text);
-  saveState();
-  render();
-}
-
-function resolveEvent(optionId) {
-  const event = state.pendingEvent;
-  const option = event?.options.find((choice) => choice.id === optionId);
-  if (!option) return;
-  if (option.effects.treasury < 0 && state.treasury < Math.abs(option.effects.treasury)) {
-    showNotice("Your treasury cannot cover that response. Choose another option.");
-    return;
-  }
-  applyEffects(option.effects);
-  state.pendingEvent = null;
-  addBriefing("GLOBAL EVENT", `${event.title}: ${option.title}`, option.detail);
-  saveState();
-  render();
-}
-
-function resolveCrisis(approach) {
-  if (!state.crisis) return;
-  const crisis = state.crisis;
-  if (crisis.defendingAlly) {
-    const relation = relationWith(crisis.targetCode);
-    let success;
-    let result;
-    if (approach === "support") {
-      if (state.treasury < 14) {
-        showNotice("Your treasury needs at least 14B to support this ally.");
-        return;
-      }
-      state.treasury -= 14;
-      success = Math.random() < Math.min(0.95, 0.35 + state.readiness / 170);
-      if (success) {
-        state.influence = clamp(state.influence + 5);
-        result = `Your support helps ${countryName(crisis.targetCode)} secure a peaceful resolution.`;
-      } else {
-        state.stability = clamp(state.stability - 3);
-        result = `Your support does not prevent the crisis from worsening for ${countryName(crisis.targetCode)}.`;
-      }
-    } else if (approach === "arbitrate") {
-      state.influence = clamp(state.influence - 3);
-      success = Math.random() < 0.56 + state.influence / 400;
-      result = success
-        ? `Diplomatic efforts help ${countryName(crisis.targetCode)} reach a peaceful settlement.`
-        : "Mediation does not resolve the crisis, and your ally is disappointed by the outcome.";
-    } else if (approach === "stand-aside") {
-      success = false;
-      result = `Your government declines to support ${countryName(crisis.targetCode)}. The alliance is under strain.`;
-    } else {
-      return;
-    }
-    state.relations[crisis.targetCode] = clamp(relation + (success ? 12 : -15));
-    if (!success && approach === "stand-aside") {
-      const treatyIndex = state.treaties.findIndex((treaty) => treaty.country === crisis.targetCode && treaty.type === "alliance");
-      if (treatyIndex >= 0 && state.relations[crisis.targetCode] < 25) state.treaties.splice(treatyIndex, 1);
-    }
-    state.crisis = null;
-    addBriefing("ALLIANCE SECURITY", `Response to ${countryName(crisis.targetCode)}`, result);
+app.addEventListener("click", (event) => {
+  const target = event.target.closest("[data-action], [data-region], [data-speed], [data-battle-order]");
+  if (!target || !app.contains(target)) return;
+  if (target.dataset.region) {
+    selectRegion(target.dataset.region);
+  } else if (target.dataset.speed) {
+    state.speed = Number(target.dataset.speed);
     saveState();
     render();
-    return;
-  }
-  let successChance;
-  if (approach === "arbitrate") {
-    successChance = 0.56 + state.influence / 400;
-    state.influence = clamp(state.influence - 3);
-  } else if (approach === "defend") {
-    if (state.treasury < 12) {
-      showNotice("Your treasury needs at least 12B to support this response.");
-      return;
-    }
-    state.treasury -= 12;
-    successChance = 0.38 + state.readiness / 160;
-  } else if (approach === "settle") {
-    state.stability = clamp(state.stability + 3);
-    successChance = 0.48 + state.stability / 350;
-  } else {
-    return;
-  }
-  const success = Math.random() < successChance;
-  let result;
-  if (success) {
-    const gainsRegion = approach === "defend" || Math.random() < 0.35;
-    if (gainsRegion) state.territory += 1;
-    result = gainsRegion
-      ? `The settlement favors ${countryName(state.countryCode)}. One region comes under its administration.`
-      : "The dispute is contained through a peaceful settlement. No borders change.";
-    state.stability = clamp(state.stability + 3);
-  } else {
-    state.territory = Math.max(1, state.territory - 1);
-    state.stability = clamp(state.stability - 5);
-    result = "Negotiations break down, and one region is lost from your country's administration.";
-  }
-  state.relations[crisis.targetCode] = clamp(relationWith(crisis.targetCode) + (success ? 5 : -8));
-  state.crisis = null;
-  addBriefing("TERRITORIAL DISPUTE", `Dispute with ${countryName(crisis.targetCode)} resolved`, result);
-  saveState();
-  render();
-}
-
-function proposeTreaty() {
-  const partner = document.querySelector("#partner-select").value;
-  const type = document.querySelector("#treaty-select").value;
-  if (state.actions < 1 || state.influence < 5) return;
-  if (state.treaties.some((treaty) => treaty.country === partner && treaty.type === type)
-    || (type === "trade" && state.tradePartners.includes(partner))) {
-    showNotice("That agreement is already active.");
-    return;
-  }
-  if (!spendAction()) return;
-  state.influence = clamp(state.influence - 5);
-  const relation = relationWith(partner);
-  const chance = Math.min(0.9, 0.35 + relation / 150 + state.influence / 400);
-  if (Math.random() < chance) {
-    state.treaties.push({ country: partner, type, year: state.year });
-    if (type === "trade") state.tradePartners.push(partner);
-    state.relations[partner] = clamp(relation + 12);
-    addBriefing("DIPLOMACY", `${treatyName(type)} signed with ${countryName(partner)}`, "Both governments agree to deepen cooperation through a formal treaty.");
-    showNotice(`${countryName(partner)} accepted your proposal.`);
-  } else {
-    state.relations[partner] = clamp(relation - 4);
-    addBriefing("DIPLOMACY", `Proposal declined by ${countryName(partner)}`, "The country declined for now. Consider strengthening relations before making another proposal.");
-    showNotice(`${countryName(partner)} declined the proposal.`);
-  }
-  saveState();
-  render();
-}
-
-function proposeTrade() {
-  const partner = document.querySelector("#partner-select").value;
-  if (state.actions < 1 || state.tradePartners.includes(partner)
-    || state.treaties.some((treaty) => treaty.country === partner && treaty.type === "trade")) return;
-  if (!spendAction()) return;
-  const relation = relationWith(partner);
-  if (Math.random() < 0.55 + relation / 220) {
-    state.tradePartners.push(partner);
-    state.treaties.push({ country: partner, type: "trade", year: state.year });
-    state.relations[partner] = clamp(relation + 8);
-    addBriefing("TRADE", `Trade agreement opened with ${countryName(partner)}`, "The new agreement adds 7B to annual trade revenue.");
-    showNotice(`${countryName(partner)} agreed to trade.`);
-  } else {
-    state.relations[partner] = clamp(relation - 3);
-    addBriefing("TRADE", `Trade proposal declined by ${countryName(partner)}`, "Talks can be revisited after relations improve.");
-    showNotice(`${countryName(partner)} declined the trade proposal.`);
-  }
-  saveState();
-  render();
-}
-
-function advanceYear() {
-  if (state.actions > 0 || state.pendingEvent || state.crisis) return;
-  const income = 22 + Math.round(state.economy * 0.55) + state.tradePartners.length * 7
-    + state.treaties.filter((treaty) => treaty.type === "alliance").length * 2;
-  const upkeep = Math.round(state.readiness * 0.32) + state.treaties.length;
-  state.treasury = Math.max(0, state.treasury + income - upkeep);
-  if (state.treasury === 0) {
-    state.readiness = clamp(state.readiness - 4);
-    state.stability = clamp(state.stability - 3);
-  }
-  state.year += 1;
-  state.actions = 2;
-  state.pendingEvent = JSON.parse(JSON.stringify(GLOBAL_EVENTS[Math.floor(Math.random() * GLOBAL_EVENTS.length)]));
-  if (state.territory > 1 && Math.random() < 0.24) {
-    const alliedCountries = state.treaties
-      .filter((treaty) => treaty.type === "alliance")
-      .map((treaty) => treaty.country);
-    const defendingAlly = alliedCountries.length > 0 && Math.random() < 0.45;
-    const possibleTargets = defendingAlly
-      ? alliedCountries
-      : COUNTRY_CODES.filter((code) => code !== state.countryCode);
-    const target = possibleTargets[Math.floor(Math.random() * possibleTargets.length)];
-    state.crisis = { targetCode: target, defendingAlly };
-  }
-  addBriefing("ANNUAL REVIEW", `Year ${state.year} begins`, `Revenue of ${income}B and commitments of ${upkeep}B were added to the national ledger.`);
-  saveState();
-  render();
-  window.scrollTo({ top: 0, behavior: "smooth" });
-}
-
-app.addEventListener("submit", (event) => {
-  if (event.target.id !== "start-form") return;
-  event.preventDefault();
-  handleAction("start");
-});
-
-app.addEventListener("click", (event) => {
-  const button = event.target.closest("[data-action], [data-view]");
-  if (!button || !app.contains(button)) return;
-  if (button.dataset.view) {
-    activeView = button.dataset.view;
+  } else if (target.dataset.battleOrder && state.battle) {
+    state.battle.order = target.dataset.battleOrder;
+    saveState();
     render();
-    window.scrollTo({ top: 0, behavior: "smooth" });
-    return;
+  } else if (target.dataset.action) {
+    handleAction(target.dataset.action, target);
   }
-  handleAction(button.dataset.action, button);
 });
 
-app.addEventListener("change", (event) => {
-  if (event.target.id === "partner-select") {
-    targetCode = event.target.value;
-    const relationship = app.querySelector(".relationship-meter strong");
-    if (relationship) relationship.textContent = `${relationWith(targetCode)} / 100`;
-    const tradeButton = app.querySelector('[data-action="propose-trade"]');
-    if (tradeButton) {
-      tradeButton.textContent = `Propose trade with ${countryName(targetCode)}`;
-      tradeButton.disabled = state.actions < 1
-        || state.tradePartners.includes(targetCode)
-        || state.treaties.some((treaty) => treaty.country === targetCode && treaty.type === "trade");
+app.addEventListener("keydown", (event) => {
+  if (event.target.dataset.region && (event.key === "Enter" || event.key === " ")) {
+    event.preventDefault();
+    selectRegion(event.target.dataset.region);
+  }
+});
+
+function gameFrame(timestamp) {
+  if (lastFrameAt === null) lastFrameAt = timestamp;
+  const elapsed = Math.min(250, timestamp - lastFrameAt);
+  lastFrameAt = timestamp;
+  if (state && !state.paused && !state.eraComplete) {
+    monthProgress += elapsed * state.speed / MONTH_DURATION_MS;
+    while (monthProgress >= 1 && !state.paused) {
+      monthProgress -= 1;
+      advanceMonth();
     }
+    updateTransitMarkers(monthProgress);
   }
-});
-
-app.addEventListener("input", (event) => {
-  if (event.target.id !== "world-filter") return;
-  const query = event.target.value.trim().toLocaleLowerCase();
-  app.querySelectorAll(".country-row").forEach((row) => {
-    row.hidden = !row.querySelector(".country-name").textContent.toLocaleLowerCase().includes(query);
-  });
-});
-
-document.querySelectorAll(".nav-button").forEach((button) => {
-  button.addEventListener("click", () => {
-    if (!state) return;
-    activeView = button.dataset.view;
-    render();
-    window.scrollTo({ top: 0, behavior: "smooth" });
-  });
-});
+  window.requestAnimationFrame(gameFrame);
+}
 
 render();
+window.requestAnimationFrame(gameFrame);

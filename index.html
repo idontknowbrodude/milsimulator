@@ -3,10 +3,11 @@
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="theme-color" content="#111a17">
-    <meta name="description" content="A turn-based world strategy simulator about diplomacy, trade, and national resilience.">
-    <title>Worldstate — Nation Strategy Simulator</title>
+    <meta name="theme-color" content="#0c1518">
+    <meta name="description" content="A map-first Cold War strategy game with real-time unit movement and player-directed battles.">
+    <title>Worldstate — Cold War Operations</title>
     <link rel="stylesheet" href="styles.css">
+    <script src="world-map-data.js" defer></script>
     <script src="app.js" defer></script>
   </head>
   <body>
@@ -14,21 +15,15 @@
       <header class="topbar">
         <a class="brand" href="#" aria-label="Worldstate home">
           <span class="brand-mark" aria-hidden="true">W</span>
-          <span>WORLDSTATE <small>A NATION STRATEGY SIMULATOR</small></span>
+          <span>WORLDSTATE <small>COLD WAR OPERATIONS · 1947–1991</small></span>
         </a>
-        <nav class="main-nav" aria-label="Main navigation">
-          <button class="nav-button active" data-view="overview" type="button">Overview</button>
-          <button class="nav-button" data-view="diplomacy" type="button">Diplomacy</button>
-          <button class="nav-button" data-view="world" type="button">World</button>
-          <button class="nav-button" data-view="briefings" type="button">Briefings</button>
-        </nav>
       </header>
       <main id="main-content">
         <div id="notice" class="notice" role="status" aria-live="polite" hidden></div>
         <div id="app"></div>
       </main>
       <footer class="footer">
-        <span>Alternate-history strategy game. Country profiles and outcomes are fictional.</span>
+        <span>Historically inspired strategy simulation. Conflict and outcomes are abstract.</span>
         <span>Campaigns are saved in this browser.</span>
       </footer>
     </div>
