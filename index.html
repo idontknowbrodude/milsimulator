@@ -4,36 +4,32 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="theme-color" content="#111a17">
-    <title>Field Notes — Military Career Simulator</title>
+    <meta name="description" content="A turn-based world strategy simulator about diplomacy, trade, and national resilience.">
+    <title>Worldstate — Nation Strategy Simulator</title>
     <link rel="stylesheet" href="styles.css">
     <script src="app.js" defer></script>
   </head>
   <body>
     <div class="app-shell">
       <header class="topbar">
-        <a class="brand" href="#" aria-label="Field Notes home">
-          <span class="brand-mark" aria-hidden="true">FN</span>
-          <span>FIELD NOTES <small> A SERVICE LIFE SIMULATOR</small></span>
+        <a class="brand" href="#" aria-label="Worldstate home">
+          <span class="brand-mark" aria-hidden="true">W</span>
+          <span>WORLDSTATE <small>A NATION STRATEGY SIMULATOR</small></span>
         </a>
         <nav class="main-nav" aria-label="Main navigation">
-          <button class="nav-button active" data-view="career" type="button">Career</button>
-          <button class="nav-button" data-view="career-paths" type="button">Career paths</button>
-          <button class="nav-button" data-view="news" type="button">News</button>
-          <button class="nav-button" data-view="records" type="button">Service records <span class="record-count" id="record-count">0</span></button>
+          <button class="nav-button active" data-view="overview" type="button">Overview</button>
+          <button class="nav-button" data-view="diplomacy" type="button">Diplomacy</button>
+          <button class="nav-button" data-view="world" type="button">World</button>
+          <button class="nav-button" data-view="briefings" type="button">Briefings</button>
         </nav>
       </header>
-
-      <main id="main-content" tabindex="-1">
-        <div id="notice" class="notice" role="status" hidden></div>
-        <section id="career-view" class="view"></section>
-        <section id="career-paths-view" class="view" hidden></section>
-        <section id="news-view" class="view" hidden></section>
-        <section id="records-view" class="view" hidden></section>
+      <main id="main-content">
+        <div id="notice" class="notice" role="status" aria-live="polite" hidden></div>
+        <div id="app"></div>
       </main>
-
       <footer class="footer">
-        <span>A fictional, U.S.-inspired service-life simulation; not official career guidance.</span>
-        <span>Progress is saved on this device.</span>
+        <span>Alternate-history strategy game. Country profiles and outcomes are fictional.</span>
+        <span>Campaigns are saved in this browser.</span>
       </footer>
     </div>
   </body>
